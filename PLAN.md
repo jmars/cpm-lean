@@ -405,6 +405,89 @@ banked green at toy grain, ledger #1232, now categorical), `serialization_semant
   both now stateable; Q3 (the continuous rung) stays with the SO(3) geometry-lean lane
   (ledger #1234: deferred, disjoint dirs).
 
+#### Stage 4 note — what landed (w292) and where it diverges from the brief
+
+Landed, all inside `cpm-lean/`: `Cpm/Fixpoint.lean` (`Chain`, `chainRes`/`chainP`
+with the colimit law `chainRes_comp`, `omega_chain_colimit`, `IsResLaw` +
+`colim_unique`/`colim_unique_gap` for uniqueness, the guarded stream functional
+`guardStep`/`guardIter`/`stream` with `guard_prefix_stabilizes` /
+`guard_guess_independent` / `guard_fixpoint` / `guard_fixpoint_unique` / `stream_stabilizes`
+and the headline `guarded_fixpoint_unique`, `serialization_semantic`, and the concrete
+`dephaseChain` with `dephase_colim`, `dephase_colim_agrees_tower`,
+`dephase_stream_stabilizes`, `dephase_fixpoint_unique`). `Cpm.lean` imports it;
+`Audit.lean` audits all 24 new theorems (207 total). The two falsifier probes
+were written and green BEFORE the construction: `notes/probes/falsify-fixpoint.py`
+(6 families, 25 checks: guarded productivity/guess-independence as controls;
+unguarded non-uniqueness; the W3 "fixpoint as a CPM state" refuted; the
+`res n m = tick`-everywhere candidate; the anti-guarded head; the derived family's
+functoriality and forcing; the tick count) and `notes/probes/falsify-fixpoint.lean`
+(abstract grain: prefix stabilization, uniqueness, unguarded non-uniqueness,
+anti-guarded head dependence, the wrong family, and the W3 non-collapse).
+Divergences and narrowings, each deliberate:
+
+1. **The colimit is built for the ONE chain stage 4 needs, and the universal
+   property only as far as the guarded fixpoint reads it** (PLAN §8's scope-creep
+   fence). What `omega_chain_colimit` states is: (i) the restriction family is a
+   presheaf; (ii) the ONE-TICK restriction IS the tick (the cone); (iii) level
+   `n` is the `n`-th approximant. The mediating-arrow property of a general
+   colimit is NOT built. What stands in its place is `colim_unique`, which is
+   the universal property in the form used: functoriality plus the one-tick data
+   FORCE the whole restriction family (induction on the gap). No general
+   category-theory machinery is introduced.
+2. **The chain's space is constant in `n`.** A `Presheaf` carries ONE Kraus index,
+   and the composite of `j` steps has a `j`-fold index unless the tick is
+   idempotent; so the chain is presented with an idempotent tick, and the
+   `j`-fold composite is the tick again. That is exactly the finite-dimensional
+   situation W3 describes (the levels cannot grow a stream), and
+   `dephase_colim_levels_constant` states it at the instance. A growing-space
+   chain would need dependent Kraus indices, which the stage-3 `Presheaf`
+   structure deliberately does not have.
+3. **`Chain` carries its own identity presentation** (`idStep`, `idStep_tp`,
+   `idStep_apply`) rather than deriving one from `κs`. Deriving it would need
+   `DecidableEq κ` and a non-empty `κs`; carrying it is honest (any Kraus list
+   for the identity works, and `Cpm/Tower.lean`'s `idBitOps` is one) and keeps
+   the colimit law from depending on a presentation accident.
+4. **The guarded equation is stated at two grains, and the link is explicit.**
+   The STREAM grain (`guardStep`/`stream`) is `exp_guarded.py`'s functional
+   compiled over this lane's own `Mat A A`/`chanApply`; the PRESHEAF grain is
+   the restriction family. The `▷` in `X = ⟨σ, f(▷X)⟩` is the DELAY reading
+   (the toy's `shift`), which is what makes the iteration productive — the
+   future reading is the anti-guarded pathology, refuted in the falsifier, and
+   it is NOT stage 3's successor-precomposition `shiftP` (a different object:
+   presheaves vs streams). `guarded_fixpoint_unique` is the conjunction: unique
+   fixed point, guess-independence, prefix stabilization, the one-tick cone, and
+   `colim_unique`'s forcing. Nothing is claimed about a general endofunctor `f`:
+   the tick IS `f`, and that is the one chain needed.
+5. **`serialization_semantic` is stated as four compiled facts** (one-tick arrow
+   is one channel; every longer arrow is one channel too, by idempotence; one
+   unfold applies the tick once; the seed contributes zero) rather than as a
+   count over a syntax tree — the categorical form of
+   `Dcare.chain_tick_buys_one` (`dcare/lean/Dcare/Phase.lean:304`, read-only).
+   The "never two" half is load-bearing: without idempotence the `j`-fold
+   composite would be a `j`-factor Kraus list, which the falsifier's F5 measures.
+6. **Fold-in (a), `ChanEq` (`Cpm/Presheaf.lean:37`).** It is now USED in a
+   statement (`colim_unique` is a `ChanEq`) and its docstring records why the two
+   laws inline the same shape instead of routing through it (the identity
+   clause's right side is `ρ`, not `chanApply id ρ`).
+7. **Fold-in (b), the `discardFam_dagger_not_tp` quantifier
+   (`Cpm/Tower.lean:265`).** The docstring now says the compiled statement is
+   level 0 only, that it is sound for every level because the ops are constant in
+   `n`, and that an `n`-dependent tower would need the quantifier widened;
+   `wall2_tower`'s docstring says the same about its conjunct (d).
+8. **Falsify-first ordering.** The two probes exist and are green before
+   `Fixpoint.lean` was written, and gate rule 7 re-runs them. They are NOT
+   committed separately by the worker — this unit's branch is committed by the
+   orchestrator — so the ordering is a file-order fact recorded here, weaker
+   than stage 3's `df0f44a`-before-`602f18a` commit record.
+
+**Q1 (uniqueness) is now POSEABLE IN-TREE, and only poseable.** Its two halves
+exist: stage 2's joint observable (`IsEffect`/`effect_tensor`, `Cpm/Choi.lean`)
+and stage 4's ω-limit (`omega_chain_colimit` + `guarded_fixpoint_unique`). The
+question — whether the joint observable is unique at the ω-limit — is now a
+statement this tree can make; it is not answered here. **Q3 (the continuous
+rung) stays with geometry-lean's SO(3) lane** (ledger #1234: deferred, disjoint
+directories).
+
 ## 7. Correctness-critical surface (named)
 - **The Choi–Kraus equivalence** (`choi_psd_iff_kraus`, stage 2): if the two
   representations are proved equivalent with a wrong TP condition, every downstream

@@ -261,7 +261,15 @@ theorem discardFam_transposed :
 /-- **... and NO daggered level is a channel**: the daggered discard's TP sum is
 `2|0⟩⟨0|`, not the identity. This is stage 2's `prepare_not_tp`, reused — the
 delicate clause is what makes the forward square for the daggered family
-unstatable rather than merely unproved. -/
+unstatable rather than merely unproved.
+
+QUANTIFIER, STATED EXACTLY: the compiled statement is about LEVEL 0 only
+(`discardFam.ops 0`), and so is `wall2_tower`'s conjunct (d). That is sound for
+every level ONLY because `discardFam.ops` is constant in `n`
+(`Tower.lean`'s `fun _ c => traceOutOps Bool Bool c`), so level 0 IS every
+level definitionally. If the tower's ops ever become `n`-dependent this must be
+widened to `∀ n, ¬ IsTP … (discardFam.ops n)` — the docstring must not claim
+more than the compiled quantifier. -/
 theorem discardFam_dagger_not_tp :
     ¬ IsTP bit4As bitAs (fun j => dagger (discardFam.ops 0 j)) :=
   prepare_not_tp
@@ -271,9 +279,11 @@ theorem discardFam_dagger_not_tp :
 (a) every level of the discard tower is a CHANNEL;
 (b) the dagger commutes with the shift pointwise, `(▷Φ)† = ▷(Φ†)` (the 8/8);
 (c) the daggered family is guarded in the TRANSPOSED orientation;
-(d) NO daggered level is a channel — so the forward orientation is not a
-    square of channels at all, and "fixing" the variance by fiat is refuted by
-    compiled data rather than by a comment.
+(d) NO daggered level is a channel — compiled at LEVEL 0 (conjunct (d) below
+    is `discardFam.ops 0`); sound for every level because the ops are constant
+    in `n`, and stated with that quantifier rather than overclaimed. So the
+    forward orientation is not a square of channels at all, and "fixing" the
+    variance by fiat is refuted by compiled data rather than by a comment.
 
 The pair is (b)+(c) versus (d): the pointwise commutation holds, the square
 does not survive in the same form. That is CRACKED in channel-sim's sense,

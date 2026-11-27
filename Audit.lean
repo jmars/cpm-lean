@@ -231,3 +231,31 @@ Every theorem of `Cpm/Omega.lean`, `Cpm/Presheaf.lean`, `Cpm/Shift.lean` and
 #print axioms discardFam_transposed
 #print axioms discardFam_dagger_not_tp
 #print axioms wall2_tower
+
+/-! ## Cpm/Fixpoint.lean — stage 4: the ω-chain colimit in [ωᵒᵖ, CPM], the
+guarded fixpoint's unique productive solution, serialization, and the concrete
+dephasing chain -/
+#print axioms chainRes_tp
+#print axioms chainRes_self
+#print axioms chainRes_off
+#print axioms idStep_comp
+#print axioms chainRes_comp
+#print axioms omega_chain_colimit
+#print axioms chainRes_law
+#print axioms chainP_isPresheaf
+#print axioms colim_unique_gap
+#print axioms colim_unique
+#print axioms guard_prefix_stabilizes
+#print axioms guard_guess_independent
+#print axioms guard_fixpoint
+#print axioms guard_fixpoint_unique
+#print axioms guarded_fixpoint_unique
+#print axioms serialization_semantic
+#print axioms dephaseChain_idem
+#print axioms dephase_colim
+#print axioms dephase_colim_agrees_tower
+#print axioms dephase_colim_levels_constant
+#print axioms dephase_stream_stabilizes
+#print axioms dephase_fixpoint_is_fixpoint
+#print axioms dephase_fixpoint_unique
+#print axioms stream_stabilizes

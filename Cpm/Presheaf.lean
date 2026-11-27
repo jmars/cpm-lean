@@ -33,7 +33,17 @@ set_option linter.unusedSimpArgs false
 
 /-- Two Kraus lists present the SAME CP map when they agree on every matrix.
 The probe's rule (channel-sim D4): channel equality is decided on an operator
-basis, never by comparing syntax. -/
+basis, never by comparing syntax.
+
+USED IN A STATEMENT: `Cpm/Fixpoint.lean`'s `colim_unique` states the ω-chain
+colimit's uniqueness as a `ChanEq` (the forced restriction family agrees with
+the colimit's on every matrix). `IsPresheaf` and `IsNatural` below INLINE the
+same `∀ ρ` shape instead of routing through this definition, and that is
+deliberate rather than an oversight: their identity clause's right side is `ρ`
+itself, not `chanApply id ρ`, so routing it through `ChanEq` would need
+`chanApply_idOps` inside the law and would stop `towerP_isPresheaf` from being
+the one-line term it is. This def is the named form of the discipline; the laws
+are the same shape written out. -/
 def ChanEq {A B κ μ : Type} (As : List A) (κs : List κ) (K : κ → Mat B A)
     (μs : List μ) (L : μ → Mat B A) : Prop :=
   ∀ ρ : Mat A A, chanApply As κs K ρ = chanApply As μs L ρ
