@@ -11,4 +11,5 @@ import Cpm.Shift
 import Cpm.Tower
 import Cpm.Fixpoint
 import Cpm.Colimit
+import Cpm.Graded
 import Cpm.SO3

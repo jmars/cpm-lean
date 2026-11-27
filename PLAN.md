@@ -678,3 +678,64 @@ MEASURED in /tmp on copies.
 **Gate.** `cd cpm-lean && ulimit -n 16384 && bash scripts/cpm-check.sh` -> exit
 0, ALL 7 RULES PASS (328 theorems audited, 65 choice-free; every new axiom
 inside `{propext, Quot.sound, Classical.choice}`).
+
+### U3 — growing-space chains (`Cpm/Graded.lean`, w307)
+
+The named-not-built part of the section above, built 2026-11-27 (human-approved
+U3). Three things are worth recording beyond the file itself.
+
+**The priced unknown was over-priced, MEASURED.** The plan priced the
+`finRange`/`.val` induction at 150-400 lines and called it THE unknown. It is
+~25 lines: `sumL_map_ite` (`Cpm/Mat.lean:203`) already IS that induction, so
+the embed-is-a-channel proof (`growRes_tp`) is one collapse lemma (`grow_delta`,
+which reads `a.val = b.val` as an equality of `Fin`s) plus one `rw`. The whole
+file — both graded shapes, the concrete chain, the law, the dimension growth and
+the honest prose — is ~400 lines and compiles in under a second. The lesson for
+the next pricing: read the lane's existing `sumL_*` list before pricing a sum
+induction.
+
+**The graded shape had to be split in two, and that is measured, not a
+preference.** `GradedPresheaf` (`res : (n m) → κ n m → Mat (obj n) (obj m)`,
+`res_tp` TOTAL in `n m`) is the shape the planner measured typechecking, and it
+is kept exactly as measured at statement level. But a growing EMBEDDING family
+cannot inhabit it: read in the presheaf direction at `m > n` the embed is the
+projection that keeps the first coordinates, and `growContra_not_tp` PROVES it
+is not a channel (the TP sum is `0` at the top source coordinate where the
+identity has `1`). So the concrete chain is stated in the covariant mirror
+`GradedChain` (`step n m : Mat (obj m) (obj n)`, trace preservation required on
+the arrow region `n ≤ m` only), which `growChain` inhabits with
+`growChain_isLaw` proved. A later slot that wants a contravariant growing
+presheaf must first say which TP big-to-small map it means — the reset family of
+`notes/probes/falsify-colimit.lean` is one.
+
+**What the colimit is at this grain, and what it is not.** PROVED
+(`grow_chain_colimit_grain`): the levels `Fin (n+1)` with `List.finRange` bases;
+the embed tick is a channel (`growTick_tp`); the restriction family is
+functorial at the matrix level (`growRes_comp`) and satisfies the graded law at
+the action level (`growRes_action`, `growRes_self_action`, bundled as
+`growChain_isLaw`); and the dimensions grow strictly (`grow_dim_strict`,
+`grow_unbounded`). NOT CLAIMED: any universal property. U1's ω-chain UP is
+LEG-FORCED because the chain space there is constant and the colimit's legs are
+the identity presentation; over a growing chain the legs are embeddings and
+force nothing, so no cocone structure is built here and `cocone_factors` is not
+transported. The union is not finite-dimensional (`grow_unbounded`), so the
+colimit object is not an object of CPM(FdHilb) — the W3 fence at the graded
+grain.
+
+**Named-not-built**: the ind-completion / Grothendieck construction (the
+category in which the union IS an object), arbitrary-diagram colimits,
+coequalizers, and a growing chain whose tick is a general channel rather than an
+isometry — there the `j`-fold Kraus index genuinely does not collapse, which is
+what `GradedPresheaf`'s dependent `κ` is for; this unit does not instantiate it.
+
+**Falsifier** (`notes/probes/falsify-graded.lean`, written and committed first,
+8ea6c03): the off-by-one embed (`a.val = b.val + 1`) is STILL TP — a basis shift
+is an isometry — but it fails the identity law at level 1 (it carries `|0⟩⟨0|`
+to `|1⟩⟨1|`); and the contravariant read is not TP. Mutation-tested in /tmp: the
+arm with the true family in place of the shifted one leaves `False` (so it is
+not vacuous), the wrong-direction TP claim leaves unsolved goals, and putting
+the off-by-one into the embed's own definition breaks the delta collapse.
+
+**Gate.** `cd cpm-lean && ulimit -n 16384 && bash scripts/cpm-check.sh` -> exit
+0, ALL 7 RULES PASS (347 theorems audited; every new axiom inside
+`{propext, Quot.sound, Classical.choice}`).

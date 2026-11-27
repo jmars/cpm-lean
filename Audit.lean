@@ -404,3 +404,24 @@ above, for rule 5's regex.
 #print axioms sumL_map_sumAs
 #print axioms tpSum_zero_left
 #print axioms tpSum_zero_right
+
+/-! ## Cpm/Graded.lean — growing-space chains (U3) -/
+
+#print axioms chanApply_singleton
+#print axioms growBasis_complete
+#print axioms growBasis_nodup
+#print axioms growCast_val
+#print axioms growChain_isLaw
+#print axioms growContra_not_tp
+#print axioms grow_dim
+#print axioms grow_dim_strict
+#print axioms grow_delta
+#print axioms growRes_action
+#print axioms growRes_comp
+#print axioms growRes_self
+#print axioms growRes_self_action
+#print axioms growRes_tp
+#print axioms growTick_tp
+#print axioms grow_chain_colimit_grain
+#print axioms grow_unbounded
+#print axioms kSandwich_comp
