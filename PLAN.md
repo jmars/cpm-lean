@@ -686,7 +686,7 @@ U3). Three things are worth recording beyond the file itself.
 
 **The priced unknown was over-priced, MEASURED.** The plan priced the
 `finRange`/`.val` induction at 150-400 lines and called it THE unknown. It is
-~25 lines: `sumL_map_ite` (`Cpm/Mat.lean:203`) already IS that induction, so
+~25 lines: `sumL_map_ite` (`Cpm/Mat.lean:158`) already IS that induction, so
 the embed-is-a-channel proof (`growRes_tp`) is one collapse lemma (`grow_delta`,
 which reads `a.val = b.val` as an equality of `Fin`s) plus one `rw`. The whole
 file — both graded shapes, the concrete chain, the law, the dimension growth and

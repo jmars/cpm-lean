@@ -37,9 +37,9 @@
      diagonal, the shift off it). `growTick n = growRes (n+1) n` is the embed
      tick. THE PRICED UNKNOWN, MEASURED: the `finRange`/`.val` induction is
      cheap here, not the 150-400 lines the plan priced — the lane's
-     `sumL_map_ite` (`Cpm/Mat.lean:203`) already IS that induction, so
+     `sumL_map_ite` (`Cpm/Mat.lean:158`) already IS that induction, so
      `growRes_tp` is one collapse lemma (`grow_delta`) plus one `rw`, and the
-     whole file is ~330 lines including the shapes and the honest prose.
+     whole file is ~400 lines including the shapes and the honest prose.
 
   4. WHAT THE COLIMIT IS AT THIS GRAIN — `grow_chain_colimit_grain`, and
      nothing more. PROVED: the per-level approximants are finite and their
@@ -196,7 +196,7 @@ theorem growCast_val {n m : Nat} (h : m ≤ n) (b : growObj m) : (growCast h b).
 
 /-- **One term of the TP sum, as a delta over the TARGET enumeration.** This is
 the whole of the `finRange`/`.val` induction: once the condition is read as an
-equality of `Fin`s, `sumL_map_ite` (`Cpm/Mat.lean:203`) is the induction the
+equality of `Fin`s, `sumL_map_ite` (`Cpm/Mat.lean:158`) is the induction the
 plan priced. -/
 theorem grow_delta {n m : Nat} (h : m ≤ n) (a : growObj n) (b b' : growObj m) :
     C.mul (C.conj (growRes n m a b)) (growRes n m a b')
