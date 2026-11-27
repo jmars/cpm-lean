@@ -300,3 +300,49 @@ open Cpm
 #print axioms sl2_rep_comm_ef
 #print axioms sl2_rep_comm_he
 #print axioms sl2_rep_comm_hf
+
+/-! ## Cpm/SO3.lean — the U2 headline and its falsifier
+
+`sl2_irred_7` (the 7 is irreducible under the full sl2) and `so2_lines_7` (under the
+Cartan alone it splits into seven weight lines), with the vector-space and
+Lagrange-route lemmas they rest on. Same `open Cpm` as above, for rule 5's regex.
+-/
+
+#print axioms fin7_cases
+#print axioms vsmul_one
+#print axioms vsmul_mul
+#print axioms ofRat_mul
+#print axioms ofRat_one
+#print axioms ofRat_zero
+#print axioms vsmul_ofRat_inv
+#print axioms C_one_ne_zero
+#print axioms ofRat_ne_zero
+#print axioms ofRat_mul_eq_zero
+#print axioms ofRat_mul_ne_zero
+#print axioms rat_sub_ne_zero
+#print axioms normSq_ne_zero
+#print axioms exists_coord_ne_zero
+#print axioms mono_ne_zero
+#print axioms mono_expand
+#print axioms sum7_mem
+#print axioms w7_distinct
+#print axioms w7_sub_ne_zero
+#print axioms sl2E_act_mono
+#print axioms sl2F_act_mono
+#print axioms sl2Raise_ne_zero
+#print axioms natCast_ne_zero
+#print axioms add_mul_C
+#print axioms ofRat_add_neg
+#print axioms hkill_coord
+#print axioms hkill_self
+#print axioms hkill_ne_zero
+#print axioms hkill_eq_zero_coord
+#print axioms hkill_mem
+#print axioms mono_step_down
+#print axioms mono_step_up
+#print axioms mono_all
+#print axioms sl2_spread
+#print axioms sl2_irred_7
+#print axioms other7_ne
+#print axioms so2_lines_7
+#print axioms so2_line_not_sl2
