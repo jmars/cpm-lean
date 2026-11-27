@@ -18,7 +18,9 @@
 #      calculus it sits beside) — except a known-stale set pinned to recorded
 #      (path, sha256) pairs, so a fresh edit to an exempted path still fails;
 #   7. probe discipline: every probe under notes/probes/ compiles standalone
-#      via `lake env lean` with no sorryAx — the rule a later paper slot needs.
+#      via `lake env lean` with no sorryAx — the rule a later paper slot needs —
+#      and the Dcare bridge (`Bridge.lean`) compiles standalone against dcare's
+#      prebuilt oleans, its own `#print axioms` inside rule 4's allowlist.
 #
 # A FAIL names its symptom. The exit code is the verdict.
 set -e
@@ -32,7 +34,7 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 pass() { echo "PASS  $*"; }
 
 echo '=== rule 1: token ban (sorry / admit) ==='
-if rg -n '\b(sorry|admit)\b' Cpm/ Audit.lean Cpm.lean; then
+if rg -n '\b(sorry|admit)\b' Cpm/ Audit.lean Cpm.lean Bridge.lean; then
   fail 'rule 1: a sorry/admit token in the Lean sources'
 fi
 pass 'rule 1: no sorry/admit token'
@@ -171,14 +173,25 @@ else
 fi
 pass 'rule 6: own-tree manifest + dcare/lean read-only re-verify'
 
-echo '=== rule 7: probe discipline ==='
+echo '=== rule 7: probe discipline (+ the dcare bridge) ==='
 # Every probe a later paper slot cites lives here and must stand on its own: a
 # `.lean` probe compiles with `lake env lean` and shows no sorryAx, and a `.py`
 # probe (the independent re-implementation used for falsification) exits 0.
+#
+# ONE probe is exempt from the bare compile below: `falsify-bridge.lean` imports
+# the calculus, so it is compiled WITH dcare's oleans by the bridge step at the
+# end of this rule. The other probes stay dcare-free on purpose — a probe that
+# could only run beside the calculus would not be an independent control.
+DCARE_PROBES="notes/probes/falsify-bridge.lean"
 nlean=0
 if [ -d notes/probes ]; then
   for p in notes/probes/*.lean; do
     [ -e "$p" ] || continue
+    skip=0
+    for q in $DCARE_PROBES; do
+      if [ "$p" = "$q" ]; then skip=1; fi
+    done
+    if [ "$skip" -eq 1 ]; then continue; fi
     if ! lake env lean "$p" > /tmp/cpm-probe.txt 2>&1; then
       cat /tmp/cpm-probe.txt
       fail "rule 7: the probe $p does not compile standalone"
@@ -216,6 +229,45 @@ fi
 if [ "$npython" -gt 0 ]; then
   pass "rule 7: $npython independent python probe(s) green"
 fi
+
+# THE Dcare BRIDGE (`Bridge.lean`). It is NOT in the lake library — the library
+# stays require-free (rule 2) and the lane stays pure core — so it is compiled
+# standalone here with dcare's PREBUILT oleans on LEAN_PATH, the
+# `geometry-lean/Geo/Bridge.lean` pattern (`geo-check.sh:18-28`). Because it is
+# outside the library, rule 4's `Audit.lean` (compiled without this LEAN_PATH)
+# and rule 5's completeness check over `Cpm/*.lean` cannot see its theorems, so
+# the file carries its own `#print axioms` block and rule 4's allowlist is
+# applied to THAT output here. Its falsifier is compiled beside it, since only a
+# probe with dcare on the path can refute the bridge's near-misses.
+DCARE_OLEANS=/workspace/dcare/lean/.lake/build/lib/lean
+if [ ! -f "$DCARE_OLEANS/Dcare/Phase.olean" ]; then
+  fail "rule 7: dcare's oleans are missing at $DCARE_OLEANS — build dcare/lean first (cd dcare/lean && lake build)"
+fi
+: > /tmp/cpm-bridge-all.txt
+for p in Bridge.lean $DCARE_PROBES; do
+  [ -e "$p" ] || fail "rule 7: $p is missing"
+  if ! LEAN_PATH="$DCARE_OLEANS:$ROOT/.lake/build/lib/lean" lake env lean "$p" \
+      > /tmp/cpm-bridge.txt 2>&1; then
+    cat /tmp/cpm-bridge.txt
+    fail "rule 7: $p does not compile standalone against dcare's oleans"
+  fi
+  cat /tmp/cpm-bridge.txt >> /tmp/cpm-bridge-all.txt
+  if rg -n 'sorryAx' /tmp/cpm-bridge.txt; then
+    fail "rule 7: sorryAx in $p"
+  fi
+  if rg -n "declaration uses 'sorry'" /tmp/cpm-bridge.txt; then
+    fail "rule 7: a declaration in $p uses sorry"
+  fi
+done
+cat /tmp/cpm-bridge-all.txt
+outside=$(rg -o --no-filename 'depends on axioms: \[([^]]*)\]' -r '$1' /tmp/cpm-bridge-all.txt \
+  | tr ',' '\n' | sed 's/^ *//; s/ *$//' | sort -u \
+  | rg -v '^(propext|Quot\.sound|Classical\.choice)$' || true)
+if [ -n "$outside" ]; then
+  echo "$outside" >&2
+  fail "rule 7: the bridge prints an axiom outside rule 4's allowlist"
+fi
+pass 'rule 7: the dcare bridge + its falsifier compile standalone, axioms in the allowlist'
 
 echo
 echo 'ALL 7 RULES PASS'
