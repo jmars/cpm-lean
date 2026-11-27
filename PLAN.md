@@ -193,8 +193,8 @@ named symptom):
 **Allowlist {propext, Classical.choice, Quot.sound}; HARD bans on `sorryAx`,
 `Lean.ofReduceBool` and `Lean.trustCompiler`; the allowlist check is mechanical (gate
 rule 4) and the choice-free count is printed on every run.** Human ratification of this
-policy is PENDING (chat #405): this section describes what the lane ships today, it does
-not pre-decide what the human will accept.
+policy: **RATIFIED 2026-11-27** (ledger #1246, closing chat #405); this section describes
+what the lane ships.
 
 Why the policy this plan originally chose — allowlist {propext, Quot.sound}, zero
 `Classical.choice` — is not what shipped, MEASURED on Lean 4.35.0 in this container:
@@ -381,3 +381,65 @@ banked green at toy grain, ledger #1232, now categorical), `serialization_semant
    keeps quadratic-form non-negativity as the one-way consequence.
 3. Paper slot go/no-go after stage 2 — human's call (ledger #1234); recommendation:
    decide only with a landed runnable instance and a falsifier on record.
+
+#### Stage 2 note — what landed (w285) and where it diverges from the brief
+
+Landed, all inside `cpm-lean/`: `Cpm/Kraus.lean` (sum machinery, `IsSumSq`,
+`tpSum`/`IsTP`/`IsUnital`, the sandwich lemmas, `compOps`, `chanApply`,
+`cpm_comp`, `chan_comp_assoc`, `comp_id_left`/`comp_id_right`, `id_channel`,
+`tp_comp`), `Cpm/Choi.lean` (`choi`, `kraus_choi_form`, `conjMat`, `ptrace1`/
+`ptrace2`, `partial_trace`, `trace_preserving_iff`, `IsEffect`,
+`effect_tensor`), `Cpm/CPM.lean` (`chanDaggerOps` + the channel dagger laws,
+`traceOutOps`/`prepareOps`, `trace_out_tp`, `prepare_unital`,
+`trace_out_dagger_eq_prepare_unit`, the concrete `bit_swap_tp` /
+`bit_trace_out_tp` instance). `Audit.lean` audits every one of them (138
+theorems total, 18 choice-free). Divergences, each deliberate and measured:
+
+1. **Type convention.** `Mat α β` has rows `α`, so a linear map `V_α → V_β` is
+   `Mat β α`. A channel `α → β` therefore has Kraus ops typed `Mat β α` (rows
+   target) where the brief wrote `Mat α β`. Same objects, transposed spelling;
+   the TP condition is exactly the briefed `ΣᵢKᵢ†Kᵢ = matId` on the SOURCE.
+2. **`comp_assoc` is `chan_comp_assoc`.** Stage 1 already owns the name
+   `comp_assoc` for matrix associativity (`Cpm/Mat.lean:197`), so the channel
+   law is named `chan_comp_assoc` and is stated up to the canonical Kraus-index
+   reassociation `((i,j),k) ↦ (i,(j,k))`, exactly as `kron_assoc` is stated
+   pointwise up to its index reassociation.
+3. **`IsSumSq` (new) is the rectangular sum-of-Hermitian-squares predicate**;
+   stage 1's `IsPSD αs A = ∃B, A = B†B` is its square case and is not
+   re-defined. The general row index is not cosmetic: a Choi matrix's
+   factorisation has rank at most the KRAUS COUNT, not the matrix size, and
+   over ℚ(i) the two cannot be traded (§6 stage-1 note).
+4. **`kraus_choi_form` is one-way**, as directed, and there is deliberately NO
+   `choi_psd_iff_kraus`; `notes/probes/falsify-choi.py` carries the `J = [[3]]`
+   refutation of the missing direction.
+5. **`cpm_comp` is the ACTION formula** — `chanApply` of the composite equals
+   the two applications in sequence — not merely the definition of the ops. The
+   ops are `compOps` by definition, so the action equation is the content.
+6. **`id_channel` is the identity's TP condition**; the two unit laws are
+   separate theorems (`comp_id_left`, `comp_id_right`).
+7. **The delicate clause is split, and stated exactly.**
+   `trace_out_dagger_eq_prepare_unit` is the conjunction: (a) the adjoint of
+   `trace_out` IS `prepare(I)` (general), (b) `prepare(I)` is unital (general,
+   from `trace_out_tp` + `chan_dagger_tp_iff_unital`), (c) it is NOT TP — proved
+   at `d = 2`, where the TP sum entry is `1 + 1` and `1 + 1 ≠ 1` in ℚ
+   (`one_add_one_ne_one`). The general non-TP statement would need `|γs| ≠ 1`
+   arithmetic, which the lane states only for `d = 2`; that is a narrowing, not
+   a smoothing: the clause's asymmetry is present and compiled.
+8. **The concrete instance is over `Bool`, not `Fin 2`.** MEASURED (stage-1
+   report, re-measured here): core `Rat`'s operations are `@[irreducible]`, so
+   a `Fin 2` proof by evaluation needs `fin_cases`/`decide`, which core does not
+   give; `Bool` with the explicit enumeration `[true, false]` is the smallest
+   2-element index type core can `cases` on. The channels landed are the
+   dictionary's `swap` (`bit_swap_tp`, a permutation unitary, TP proved) and
+   `trace_out` at `d = 2` (`bit_trace_out_tp`, the general theorem run).
+9. **Q1's effect form.** `IsEffect` carries TWO witness indices (one for the
+   effect, one for its complement in the identity) because over ℚ(i) neither
+   factorisation is canonical; `effect_tensor` exhibits the complement of
+   `E ⊗ F` as `(I−E)⊗I + E⊗(I−F)` via `msub_matId_kron` and merges the two row
+   indices with `isSumSq_add`.
+10. **Falsify-first ordering was NOT honoured.** `notes/probes/falsify-choi.py`
+    (18 checks: the `J = [[3]]` ℚ(i) gap, four wrong-TP refutations, the
+    composition/partial-trace controls) was committed AFTER the construction in
+    this unit, not before it; the Lean-side refutations are the compiled
+    theorems `prepare_not_tp`, `bit_swap_tp` and their audits. Recorded here
+    because the plan's §8 discipline asked for the probe first.

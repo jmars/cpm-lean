@@ -104,3 +104,69 @@ import Cpm
 #print axioms hadamard_swap_trace_kron
 #print axioms identity_isPSD
 #print axioms identity_trace_nonneg
+
+/-! ## Cpm/Kraus.lean — Kraus-primary channels, composition, TP closure -/
+#print axioms msuml_apply
+#print axioms list_map_map
+#print axioms map_map_apply
+#print axioms sumL_mul_sumL
+#print axioms sumL_map_kronElems_flat
+#print axioms msuml_map_kronElems
+#print axioms msuml_map_congr
+#print axioms mcomp_msuml
+#print axioms msuml_mcomp
+#print axioms mul_delta
+#print axioms conj_delta
+#print axioms isPSD_to_isSumSq
+#print axioms isSumSq_add
+#print axioms sandwich_matId_entry
+#print axioms sandwich_matId
+#print axioms mcomp_sandwich
+#print axioms sandwich_assoc
+#print axioms dagger_sandwich_assoc
+#print axioms tpSum_eq_msuml
+#print axioms msuml_comm
+#print axioms msuml_pull
+#print axioms cpm_comp
+#print axioms chan_comp_assoc
+#print axioms comp_id_left
+#print axioms comp_id_right
+#print axioms id_channel
+#print axioms msuml_mcomp_const_left
+#print axioms msuml_mcomp_const_right
+#print axioms msuml_dagger_assoc
+#print axioms msuml_map_dagger_assoc
+#print axioms msuml_map_id_left
+#print axioms tp_comp
+
+/-! ## Cpm/Choi.lean — the Choi matrix, partial trace, effects -/
+#print axioms kraus_choi_form
+#print axioms conjMat_conjMat
+#print axioms conjMat_matId
+#print axioms partial_trace
+#print axioms trace_preserving_iff
+#print axioms neg_add_cancel
+#print axioms sub_mul_sub
+#print axioms matId_kron_apply
+#print axioms msub_matId_kron
+#print axioms isSumSq_kron
+#print axioms isSumSq_matId
+#print axioms effect_tensor
+
+/-! ## Cpm/CPM.lean — channel dagger, trace_out / prepare(I), concrete channels -/
+#print axioms chan_dagger_dagger
+#print axioms chan_dagger_comp
+#print axioms tpSum_dagger_eq
+#print axioms chan_dagger_tp_iff_unital
+#print axioms one_add_one_ne_one
+#print axioms delta_flip
+#print axioms trace_out_inner
+#print axioms trace_out_tp
+#print axioms trace_out_dagger_eq_prepare
+#print axioms prepare_unital
+#print axioms bit_nodup
+#print axioms bit_complete
+#print axioms bit_swap_tp
+#print axioms bit_trace_out_tp
+#print axioms prepare_not_tp
+#print axioms trace_out_dagger_eq_prepare_unit
