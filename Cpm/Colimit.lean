@@ -95,6 +95,16 @@ def coconeNT (C : Chain) (Q : Presheaf) (co : Cocone C Q) : NatTrans (chainP C) 
   ops n := co.ops n
   tp n := co.tp n
 
+/-- **The factoring TRIANGLE**: the mediating arrow's level-`n` action IS the
+leg's. It is definitional because the colimit's own leg at level `n` is the
+identity presentation (`colimCocone`), so `u ∘ ιₙ = u` — which is exactly the
+hypothesis `cocone_unique` takes. Stated anyway, so "every cocone factors" is
+existence (`coconeNT`), naturality (`cocone_factors`) and this triangle, not
+just the first two. -/
+theorem cocone_triangle (C : Chain) (Q : Presheaf) (co : Cocone C Q) (n : Nat) :
+    ChanEq C.basis (coconeNT C Q co).κs ((coconeNT C Q co).ops n) co.φs (co.ops n) :=
+  fun _ => rfl
+
 /-- **The square at every gap**, by induction on `k`: the one-step square plus
 the target's functoriality plus the chain's own functoriality give
 `φₙ ∘ ρ_{n≤n+k} = ρ_{n≤n+k} ∘ φ_{n+k}`. This is the induction `colim_unique_gap`

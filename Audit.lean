@@ -358,6 +358,7 @@ above, for rule 5's regex.
 #print axioms blockOps_tp_inr
 #print axioms block_dephase_tp
 #print axioms cocone_factors
+#print axioms cocone_triangle
 #print axioms cocone_gap
 #print axioms cocone_unique
 #print axioms copair_apply_blkDiag
