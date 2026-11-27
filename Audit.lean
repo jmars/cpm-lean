@@ -170,3 +170,64 @@ import Cpm
 #print axioms bit_trace_out_tp
 #print axioms prepare_not_tp
 #print axioms trace_out_dagger_eq_prepare_unit
+
+/-! ## STAGE 3 — ω, presheaves, ▷, and wall 2 as a theorem pair
+
+Every theorem of `Cpm/Omega.lean`, `Cpm/Presheaf.lean`, `Cpm/Shift.lean` and
+`Cpm/Tower.lean`. The two that carry the stage's claim are
+`dagger_shift_commutes` (the pointwise 8/8) and `guarded_dagger_contravariant`
+(the transposed-orientation theorem — never the forward square by fiat), with
+`wall2_tower` as the concrete pair. -/
+
+/-! ## Cpm/Omega.lean — ω, the index category -/
+#print axioms omega_id
+#print axioms omega_comp
+#print axioms omega_id_left
+#print axioms omega_id_right
+#print axioms omega_comp_assoc
+#print axioms omega_tick
+#print axioms omega_shift_le
+#print axioms omega_shift_le_iff
+#print axioms omega_shift_id
+#print axioms omega_shift_comp
+#print axioms omega_shift_functor
+#print axioms omegaShift_injective
+
+/-! ## Cpm/Presheaf.lean — presheaves on ω valued in CPM, natural transformations -/
+#print axioms msuml_singleton
+#print axioms chanApply_idOps
+
+/-! ## Cpm/Shift.lean — ▷, shift_functor / shift_naturality, and WALL 2 as a theorem pair -/
+#print axioms shift_isPresheaf
+#print axioms shift_idNT
+#print axioms shift_compNT
+#print axioms shift_functor
+#print axioms shift_naturality
+#print axioms dagger_shift_commutes
+#print axioms guarded_dagger_contravariant
+
+/-! ## Cpm/Tower.lean — the concrete presheaf, its natural transformation, the discard tower -/
+#print axioms bitAs_nodup
+#print axioms bitAs_complete
+#print axioms bit4As_nodup
+#print axioms bit4As_complete
+#print axioms dephase_tp
+#print axioms idBitOps_tp
+#print axioms dephase_dagger
+#print axioms dephase_idem
+#print axioms chanApply_idBitOps
+#print axioms chanApply_idBitOps_comp
+#print axioms towerRes_tp
+#print axioms towerRes_self
+#print axioms towerRes_off
+#print axioms towerRes_id
+#print axioms towerRes_comp
+#print axioms towerP_isPresheaf
+#print axioms towerNT_square
+#print axioms towerNT_natural
+#print axioms towerNT_shift_natural
+#print axioms discardFam_tp
+#print axioms discardFam_guarded
+#print axioms discardFam_transposed
+#print axioms discardFam_dagger_not_tp
+#print axioms wall2_tower

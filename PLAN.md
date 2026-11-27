@@ -275,7 +275,12 @@ states the equivalence in both directions is refuted by a 1×1 matrix.
 A channel A→B = CP TP map, represented two ways and proved equivalent:
 - Choi: `J : Mat (A⊗B)`, `IsPSD J ∧ partialTrace_B J = matId` (TP). Kraus: a list
   `Kᵢ : Mat A B` with `Σ Kᵢ†Kᵢ = I`.
-- Theorems: `choi_psd_iff_kraus` (THE stage-2 content: Choi PSD ⟺ Kraus form),
+- Theorems: `choi_psd_iff_kraus` (THE stage-2 content: Choi PSD ⟺ Kraus form) —
+  **SUPERSEDED, not proved**: over ℚ(i) the ⟸ direction is FALSE (witness `J = [[3]]`,
+  §6 stage-1 note), so stage 2 landed the ONE-WAY `kraus_choi_form` instead
+  (`Cpm/Choi.lean:35`) and deliberately ships no `choi_psd_iff_kraus`; the refutation
+  lives in `notes/probes/falsify-choi.py`. Read the rest of this bullet with that
+  substitution (the same applies to §7's first bullet).
   `cpm_comp` (composition via Kraus product / Choi trace-out formula), `comp_assoc`,
   `id_channel`, `dagger_dagger` on channels, `tp_comp` (TP closed under composition),
   `partial_trace`, `trace_preserving_iff`, and **the delicate clause as a named
@@ -306,6 +311,84 @@ A channel A→B = CP TP map, represented two ways and proved equivalent:
 - Poseable: Q2 (locality) — tick-locality is the presheaf restriction; the
   global-factorisation question becomes a statement about the limit.
 
+#### Stage 3 note — what landed (w288) and where it diverges from the brief
+
+Landed, all inside `cpm-lean/`: `Cpm/Omega.lean` (ω: objects `Nat`, morphisms `≤`,
+the category laws all `rfl`, the successor shift on indices with
+`omega_shift_functor`, the one-step tick), `Cpm/Presheaf.lean` (`Presheaf` data with
+restriction CHANNELS + the `IsPresheaf` predicate, `ChanEq`, `NatTrans`, `IsNatural`,
+`idNT`, `compNT`, `chanApply_idOps`), `Cpm/Shift.lean` (`shiftP`/`shiftNT`,
+`shift_functor`, `shift_naturality`, `LevelFam` with `shift`/`dagger`,
+`dagger_shift_commutes`, `GuardedForward`, `GuardedTransposed`,
+`guarded_dagger_contravariant`), `Cpm/Tower.lean` (the concrete presheaf
+`towerP` + `towerP_isPresheaf`, the inhabited non-identity natural transformation
+`towerNT` with `towerNT_natural` and its shifted form `towerNT_shift_natural`, the
+discard tower `discardFam` with `discardFam_tp`/`discardFam_guarded`/
+`discardFam_transposed`/`discardFam_dagger_not_tp`, and `wall2_tower`). `Audit.lean`
+audits every one of them. Divergences, each deliberate and measured:
+
+1. **`Cpm/Tower.lean` is a FOURTH file.** The brief named three. The concrete
+   instance is split out so that the DATA (`towerP`, `towerNT`) and the LAWS
+   (`towerP_isPresheaf`, `towerNT_natural`) are separable claims the audit can see,
+   and so `Cpm/Shift.lean` stays the abstract shift/wall-2 file.
+2. **The tick is the dephasing/`readout` channel, not the Hadamard.** The probe's
+   tick is the normalised Hadamard, which does not exist over ℚ(i): `1/√2 ∉ ℚ`
+   (MEASURED, `notes/probes/falsify-presheaf.py` F5) and the UNNORMALISED Hadamard is
+   not a channel (`H†H = 2I ≠ I`, same probe). More decisively, the restriction family
+   `res n m = tick if n ≠ m else id` is functorial **iff the tick is IDEMPOTENT** —
+   the falsifier refutes the swap/Hadamard tick at `(n,m,k) = (0,1,2)` (F1), because
+   `swap∘swap = id ≠ swap`. A non-idempotent tick would have needed tick POWERS, which
+   is a different and weaker story. The dephasing channel `ρ ↦ diag ρ` (Kraus ops
+   `|c⟩⟨c|`) is TP, unital, self-adjoint and idempotent — the ℚ(i)-representable
+   idempotent tick, and the dictionary's own `readout` clause.
+3. **The tower family is the DISCARD (`trace_out`) family, constant in `n`.** That is
+   deliberate and load-bearing: `trace_out` is TP and NOT unital, so its dagger is not
+   TP (`prepare_not_tp`), which is what makes the forward guardedness square for the
+   daggered family *not a square of channels* rather than merely unproved. The price is
+   that the probe's n-dependent guard (`Φ_{n+1} = G ∘ Φ_n`, one clause per tick) is
+   compiled only in its constant form: what `wall2_tower` states is the VARIANCE
+   content (every level TP, the pointwise commutation, the transposed square, no
+   daggered level TP), not an n-dependent construction. Recorded as a narrowing.
+4. **Guardedness is stated on KRAUS OPS, and the two ticks share a Kraus index type.**
+   `IsPresheaf` and `IsNatural` are ACTION equalities (`ChanEq` — the stage-2 review's
+   "map equality, not syntax" discipline). The wall-2 pair is ops-level because the
+   dagger step is then a computable involution (`dagger_comp`), which is exactly the
+   contravariance; the action-level square would instead need the Hilbert–Schmidt
+   adjunction's uniqueness (a non-degeneracy argument over ℚ(i)) to conclude
+   `apply (Φ†) = apply (Ψ†)` from `apply Φ = apply Ψ`. The shared tick index `κT` is
+   stated in the definition's docstring: the two composites are indexed by `κT × κ`
+   and `κ × κT`, so an ops-level square needs one way to name the same pair.
+5. **The presheaf law is a PREDICATE (`IsPresheaf`), not a structure field.** A field
+   would have made "is this a presheaf?" a matter of what typechecked at construction;
+   as a predicate the concrete instance's claim is a theorem the gate audits.
+6. **Restriction maps take NO proof argument.** `res : (n m : Nat) → κ → …` is total
+   and the arrow `n ≤ m` is a hypothesis of the law. With a proof argument every
+   naturality square would need a `proof_irrel`/`HEq` rewrite, and `▷` would be about
+   proof terms instead of channels.
+7. **`dagger_shift_commutes` is `rfl`, and that is the honest statement.** The probe
+   measured 8/8 and said the substance is trivial (the dagger acts on the channel, the
+   shift on the index); the compiled theorem says the same, and the CONTENT of the
+   stage is the pair's other half.
+8. **The daggered tower's non-TP is stage 2's `prepare_not_tp`, reused.** The delicate
+   clause (`trace_out_dagger_eq_prepare_unit`) is what makes the contravariance a
+   TYPED statement: the daggered family is not a family of channels, so the forward
+   square has no type — `guarded_dagger_contravariant`'s docstring and
+   `discardFam_dagger_not_tp` are the two compiled halves of that sentence.
+9. **Falsify-first WAS honoured this time** (w287's nice-to-have 2):
+   `notes/probes/falsify-presheaf.py` and `notes/probes/falsify-shift.lean` were
+   committed BEFORE the construction (commit `df0f44a`, before `602f18a`), and rule 7
+   re-runs both on every gate pass.
+
+**Q2 (locality) is now POSEABLE, and only poseable.** Tick-locality IS the presheaf
+restriction: "the state one tick later, restricted to what a lower level can see" is
+`res n m`, and `IsPresheaf` is the statement that the restriction is coherent across
+arrows. The GLOBAL-FACTORISATION question (does a joint observable on the whole ω-tower
+factorise through the levelwise ones?) is a statement about the LIMIT of the tower —
+and the limit is deliberately NOT built here: CPM(FdHilb) is finite-dimensional by
+fiat, so that limit lives in the presheaf category and is stage 4's
+(`omega_chain_colimit`, §6 stage 4). Stage 3 supplies the index category, the
+restrictions and the shift that statement is made against; it does not answer it.
+
 ### Stage 4 — guarded fixpoint via ω-chain colimits (`Cpm/Fixpoint.lean`) — where W3 lives
 PRICED: CPM(FdHilb) is finite-dimensional by fiat, so the ω-chain colimit does NOT
 exist in CPM itself (paper.md:209-210, W2/W3); the fixpoint must be taken in the
@@ -325,7 +408,11 @@ banked green at toy grain, ledger #1232, now categorical), `serialization_semant
 ## 7. Correctness-critical surface (named)
 - **The Choi–Kraus equivalence** (`choi_psd_iff_kraus`, stage 2): if the two
   representations are proved equivalent with a wrong TP condition, every downstream
-  theorem inherits it. The delicate clause `trace_out† = prepare(I)` (unital-not-TP)
+  theorem inherits it. **This theorem was SUPERSEDED, not proved**: the two-way iff is
+  FALSE over ℚ(i) (`J = [[3]]`; §6 stage-1 note, `notes/probes/falsify-choi.py`), and
+  stage 2 ships the one-way `kraus_choi_form` (`Cpm/Choi.lean:35`). The risk this bullet
+  names is now carried by `kraus_choi_form` + the TP condition's two readings
+  (`trace_preserving_iff`). The delicate clause `trace_out† = prepare(I)` (unital-not-TP)
   must be stated exactly, not smoothed.
 - **The shift/dagger orientation** (stage 3): the probes MEASURED the contravariance;
   a plan that "fixes" it by fiat (declaring the forward square) is spin-by-fiat. The
