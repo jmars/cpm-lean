@@ -1,0 +1,6 @@
+name = "Cpm"
+version = "0.1.0"
+defaultTargets = ["Cpm"]
+
+[[lean_lib]]
+name = "Cpm"
