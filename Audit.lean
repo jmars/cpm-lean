@@ -301,14 +301,15 @@ open Cpm
 #print axioms sl2_rep_comm_he
 #print axioms sl2_rep_comm_hf
 
-/-! ## Cpm/SO3.lean — the U2 headline and its falsifier
+/-! ## Cpm/SO3.lean — the headline and its falsifier (U2 at `l = 3`, U3 for every `l`)
 
-`sl2_irred_7` (the 7 is irreducible under the full sl2) and `so2_lines_7` (under the
-Cartan alone it splits into seven weight lines), with the vector-space and
-Lagrange-route lemmas they rest on. Same `open Cpm` as above, for rule 5's regex.
+`sl2_irred` (every rung `SymL l` is irreducible under the full sl2) and
+`so2_lines` (under the Cartan alone it splits into its weight lines), with the
+`l = 3` instances `sl2_irred_7`/`so2_lines_7` the earlier state landed, plus the
+vector-space, truncation and kill-step lemmas they rest on. Same `open Cpm` as
+above, for rule 5's regex.
 -/
 
-#print axioms fin7_cases
 #print axioms vsmul_one
 #print axioms vsmul_mul
 #print axioms ofRat_mul
@@ -323,10 +324,12 @@ Lagrange-route lemmas they rest on. Same `open Cpm` as above, for rule 5's regex
 #print axioms normSq_ne_zero
 #print axioms exists_coord_ne_zero
 #print axioms mono_ne_zero
-#print axioms mono_expand
-#print axioms sum7_mem
-#print axioms w7_distinct
-#print axioms w7_sub_ne_zero
+#print axioms trunc_zero
+#print axioms trunc_succ
+#print axioms trunc_mem
+#print axioms trunc_full
+#print axioms wL_distinct
+#print axioms wL_sub_ne_zero
 #print axioms sl2E_act_mono
 #print axioms sl2F_act_mono
 #print axioms sl2Raise_ne_zero
@@ -342,7 +345,9 @@ Lagrange-route lemmas they rest on. Same `open Cpm` as above, for rule 5's regex
 #print axioms mono_step_up
 #print axioms mono_all
 #print axioms sl2_spread
+#print axioms sl2_irred
 #print axioms sl2_irred_7
-#print axioms other7_ne
+#print axioms other_ne
+#print axioms so2_lines
 #print axioms so2_lines_7
 #print axioms so2_line_not_sl2
