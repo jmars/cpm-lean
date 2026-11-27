@@ -259,3 +259,44 @@ dephasing chain -/
 #print axioms dephase_fixpoint_is_fixpoint
 #print axioms dephase_fixpoint_unique
 #print axioms stream_stabilizes
+
+/-! ## Cpm/SO3.lean — the sl2 core of the SO(3) rung (U1)
+
+`open Cpm` so the audit names stay bare: gate rule 5 matches a line of the
+form `#print axioms <name>` with no namespace prefix, and the theorems of
+`Cpm/SO3.lean` are declared inside `namespace Cpm` (the names
+`handoff-so3-plan` §5 fixes).
+-/
+
+open Cpm
+
+#print axioms fin2_cases
+#print axioms fin2_eq
+#print axioms sl2_comm_ef
+#print axioms sl2_comm_he
+#print axioms sl2_comm_hf
+#print axioms symL_dim
+#print axioms symLpred_val
+#print axioms symLsucc_val
+#print axioms symLpred_succ
+#print axioms symLsucc_pred
+#print axioms symLsucc_val_int
+#print axioms symLpred_val_int
+#print axioms sl2E_act_apply
+#print axioms sl2E_act_last
+#print axioms sl2F_act_apply
+#print axioms sl2F_act_first
+#print axioms cpm_sub_mul
+#print axioms cpm_zero_sub_mul
+#print axioms cpm_sub_mul_zero
+#print axioms cpm_add_mul
+#print axioms cpm_neg_add_mul
+#print axioms sl2_key
+#print axioms sl2_key_ef
+#print axioms sl2_key_ef_last
+#print axioms sl2_key_ef_first
+#print axioms sl2_key_he
+#print axioms sl2_key_hf
+#print axioms sl2_rep_comm_ef
+#print axioms sl2_rep_comm_he
+#print axioms sl2_rep_comm_hf
