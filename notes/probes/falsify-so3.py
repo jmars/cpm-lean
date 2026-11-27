@@ -44,6 +44,21 @@ concrete data that refuses it:
       the generator set and the rank arm FAILS at m_0 (as dropping `E` does, F5).
       The shipped probe stays green — the arms are not vacuous.
 
+The three families below are the U3 (general-l) extension: the same arms, now
+PARAMETERIZED IN l and run for every l they make sense at, because the theorem
+`sl2_irred` is now about every l and a probe pinned to l = 3 would not be
+evidence for the general statement.
+
+  F9  l-GENERAL irreducibility shadow: for every l in 0..5 the orbit of a
+      generic vector AND of every monomial basis vector under {E,F,H} spans all
+      of `SymL l` (rank 2l+1).
+  F10 l-GENERAL falsifier: for every l in 1..5 each {H}-orbit is 1-dimensional
+      (a proper invariant line, 1 < 2l+1) and the 2l+1 weights are distinct.
+  F11 l-GENERAL mutations: for every l in 1..5, dropping `E` leaves {F,H}
+      spanning 2l+1-k from m_k (k >= 1) and dropping `F` leaves {E,H} spanning
+      k+1 from m_k (k <= 2l-1) — both strictly smaller than 2l+1 — and repeating
+      a weight (w_1 := w_2) kills the Lagrange denominator at that l.
+
 Why Python: core `Rat`'s operations are `@[irreducible]`, so the kernel cannot
 evaluate a concrete rational (MEASURED in stage 1), and the Lean half of this
 falsifier therefore stays at the abstract grain (`falsify-so3.lean`).  Run by
@@ -326,10 +341,51 @@ check("the F-drop mutation does not kill m_6 (E alone spans 7 from the top) — 
       "which is why the rank arm tests EVERY basis vector",
       orbit_rank((E, H), l, basis(l, symL_dim(l) - 1)) == 7)
 
+# ---------------------------------------------------------------- F9
+
+print("F9 — l-general: every nonzero orbit under {E,F,H} spans all of SymL l")
+for l in range(6):
+    n = symL_dim(l)
+    gen = [Q(2 * k + 1) for k in range(n)]
+    check(f"l={l}: generic v (entries 1,3,5,...) spans {n}", orbit_rank(FULL, l, gen) == n)
+    check(f"l={l}: every monomial m_k spans {n}",
+          all(orbit_rank(FULL, l, basis(l, k)) == n for k in range(n)))
+    if n > 1:
+        check(f"l={l}: m_0 + m_{n-1} (the two ends) spans {n}",
+              orbit_rank(FULL, l, add(basis(l, 0), basis(l, n - 1))) == n)
+
+# ---------------------------------------------------------------- F10
+
+print("F10 — l-general falsifier arm: under {H} alone every line stays 1-dimensional")
+for l in range(1, 6):
+    n = symL_dim(l)
+    check(f"l={l}: each of the {n} H-orbits spans 1 < {n} (a proper invariant line)",
+          all(rank(orbit_span(CARTAN, l, basis(l, k)), n) == 1 for k in range(n)))
+    ws = [weight(l, k) for k in range(n)]
+    check(f"l={l}: the {n} weights 2l-2k are distinct (a diagonalisable H)",
+          len(set(ws)) == n)
+
+# ---------------------------------------------------------------- F11
+
+print("F11 — l-general mutations: drop E, drop F, repeat a weight")
+for l in range(1, 6):
+    n = symL_dim(l)
+    check(f"l={l}: {{F,H}} from m_k spans {n}-k: strictly smaller for every k >= 1",
+          all(orbit_rank(MUTANT, l, basis(l, k)) == n - k for k in range(1, n)))
+    check(f"l={l}: {{E,H}} from m_k spans k+1: strictly smaller for every k <= {n-2}",
+          all(orbit_rank((E, H), l, basis(l, k)) == k + 1 for k in range(n - 1)))
+    ws = [weight(l, k) for k in range(n)]
+    check(f"l={l}: every Lagrange denominator is nonzero (char 0)",
+          all(lagrange(ws, k, k) != 0 for k in range(n)))
+    dup = list(ws)
+    dup[1] = dup[2]
+    check(f"l={l}: with w_1 := w_2 the denominator vanishes, so F10/F11 can go RED",
+          any(lagrange(dup, k, k) == 0 for k in range(n)))
+
 print()
 if FAILS:
     print(f"FALSIFIER RED: {len(FAILS)} check(s) failed:")
     for f in FAILS:
         print(f"  - {f}")
     raise SystemExit(1)
-print("FALSIFIER GREEN: 8 families, every wrong candidate refused, every control holds")
+print("FALSIFIER GREEN: 11 families, every wrong candidate refused, every control holds")

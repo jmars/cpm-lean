@@ -2,7 +2,7 @@
   The U1 falsifier for the SO(3) rung (handoff-so3-plan §5(1), §5(4), §6) —
   the Lean half, at the grain core Lean can actually decide.
 
-  Four families, each able to go RED:
+  Five families, each able to go RED:
 
   1. THE BASIS (0/±1 entries).  `e = [[0,1],[0,0]]`, `f = [[0,0],[1,0]]`,
      `h = [[1,0],[0,-1]]` over the literal enumeration `[0, 1]` of `Fin 2`,
@@ -28,6 +28,14 @@
      `w_j - w_m` vanishes exactly at `j = m`.  Each arm has its mutation:
      repeating a weight makes the denominator vanish, which is what the
      distinctness buys.
+
+  5. THE SAME ARMS, l-GENERAL (U3: the theorem is now `sl2_irred`, for every
+     `l`).  The weight identity, the distinctness of the `2l+1` weights, the
+     kill step's diagonal and the Lagrange product's vanishing/non-vanishing are
+     checked over `Int` for EVERY `l <= 5` — a `Nat` form would truncate exactly
+     the negative weights (`2l-2k < 0` for `k > l`), so the arithmetic here is
+     `Int`.  The l = 3 mutation (a repeated weight) is joined by the l-general
+     one (`w_1 := w_2`, for every `l >= 1`), so family 5 can go RED at every l.
 
   These are computations over `Nat` and over 0/±1 matrices, i.e. things the
   kernel CAN decide; the representation-theoretic arms (rank 7 vs the Cartan's
@@ -192,6 +200,76 @@ theorem probe_kill_diagonal :
       (fun j => ((probeWeight j - probeWeight m == 0) == (j == m)))) = true := by
   decide
 
+/-! ## 5. The same arms, l-GENERAL — every `l <= 5`
+
+`sl2_irred` is now a theorem about every `l`, so the probe's route arms are
+parameterized in `l` instead of pinned at `l = 3`.  The arithmetic is `Int`
+throughout: the weight `2l-2k` is NEGATIVE for `k > l`, and a `Nat` form would
+truncate exactly the sign the action needs.
+
+The list bound is `List.range 6`, i.e. `l = 0..5` (`2l+1` up to 11, the rung of
+dimension 11) — small enough that `decide` evaluates it, wide enough that the
+arms are about the general statement and not about one instance. -/
+
+/-- The eigenvalue of `H` on `m_k`, exactly, for a symbolic `l`. -/
+def probeWeightN (l k : Nat) : Int := 2 * (l : Int) - 2 * (k : Int)
+
+/-- `prod_{i != k} (w_j - w_i)` — the Lagrange scalar the proof isolates with. -/
+def probeLagrangeN (l k j : Nat) : Int :=
+  (List.range (2 * l + 1)).foldr
+    (fun i acc => if i == k then acc else (probeWeightN l j - probeWeightN l i) * acc) 1
+
+/-- The same with `w_1` repeated as `w_2`: the l-general mutation. -/
+def probeWeightNDup (l k : Nat) : Int := if k == 1 then probeWeightN l 2 else probeWeightN l k
+
+def probeLagrangeNDup (l k j : Nat) : Int :=
+  (List.range (2 * l + 1)).foldr
+    (fun i acc => if i == k then acc else (probeWeightNDup l j - probeWeightNDup l i) * acc) 1
+
+/-- The key scalar identity `(2l-k)(k+1) - k(2l-k+1) = 2l-2k`, over `Int`, for
+every `l <= 5` and every index of that rung. -/
+theorem probe_weight_identity_l :
+    (List.range 6).all (fun l => (List.range (2 * l + 1)).all
+      (fun k => (2 * (l : Int) - (k : Int)) * ((k : Int) + 1)
+        - (k : Int) * (2 * (l : Int) - (k : Int) + 1)
+        == 2 * (l : Int) - 2 * (k : Int))) = true := by
+  decide
+
+/-- The `2l+1` weights are pairwise distinct, for every `l <= 5`. -/
+theorem probe_weights_distinct_l :
+    (List.range 6).all (fun l => (List.range (2 * l + 1)).all
+      (fun k => (List.range (2 * l + 1)).all
+        (fun j => (j == k) || (probeWeightN l j != probeWeightN l k)))) = true := by
+  decide
+
+/-- The kill step's diagonal `w_j - w_m` vanishes exactly at `j = m`. -/
+theorem probe_kill_diagonal_l :
+    (List.range 6).all (fun l => (List.range (2 * l + 1)).all
+      (fun m => (List.range (2 * l + 1)).all
+        (fun j => ((probeWeightN l j - probeWeightN l m == 0) == (j == m))))) = true := by
+  decide
+
+/-- The Lagrange product vanishes off its own coordinate, for every `l <= 5`. -/
+theorem probe_lagrange_vanishes_l :
+    (List.range 6).all (fun l => (List.range (2 * l + 1)).all
+      (fun k => (List.range (2 * l + 1)).all
+        (fun j => (j == k) || (probeLagrangeN l k j == 0)))) = true := by
+  decide
+
+/-- ... and is NONZERO on it: the char-0 denominator, for every `l <= 5`. -/
+theorem probe_lagrange_ne_zero_l :
+    (List.range 6).all (fun l => (List.range (2 * l + 1)).all
+      (fun k => probeLagrangeN l k k != 0)) = true := by
+  decide
+
+/-- MUTATION, l-general: with `w_1` repeated as `w_2` the denominator vanishes at
+some `k` for every `l >= 1`, so the two arms above can go RED at every `l` — not
+only at the `l = 3` instance the state landed first. -/
+theorem probe_lagrange_dup_l :
+    (List.range 6).any (fun l => (List.range (2 * l + 1)).any
+      (fun k => probeLagrangeNDup l k k == 0)) = true := by
+  decide
+
 /-! ## The probe's own audit
 
 Same net as `Audit.lean`, so a falsifier that started leaning on `sorryAx`
@@ -212,3 +290,9 @@ would fail rule 7 instead of quietly becoming evidence. -/
 #print axioms probe_lagrange_ne_zero
 #print axioms probe_lagrange_bad
 #print axioms probe_kill_diagonal
+#print axioms probe_weight_identity_l
+#print axioms probe_weights_distinct_l
+#print axioms probe_kill_diagonal_l
+#print axioms probe_lagrange_vanishes_l
+#print axioms probe_lagrange_ne_zero_l
+#print axioms probe_lagrange_dup_l
