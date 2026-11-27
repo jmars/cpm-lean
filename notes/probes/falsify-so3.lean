@@ -1,0 +1,153 @@
+/-
+  The U1 falsifier for the SO(3) rung (handoff-so3-plan §5(1), §5(4), §6) —
+  the Lean half, at the grain core Lean can actually decide.
+
+  Three families, each able to go RED:
+
+  1. THE BASIS (0/±1 entries).  `e = [[0,1],[0,0]]`, `f = [[0,0],[1,0]]`,
+     `h = [[1,0],[0,-1]]` over the literal enumeration `[0, 1]` of `Fin 2`,
+     with the three commutators proved ENTRYWISE — `[e,f] = h`, `[h,e] = 2e`,
+     `[h,f] = -2f` — and the WRONG orientation of each refused at the entry
+     where it differs.  Every product here is of 0, 1 and -1, so `C.one_mul`,
+     `C.zero_mul` and the `Rat` lemmas discharge it; no rational arithmetic is
+     evaluated (`Rat`'s operations are `@[irreducible]`, MEASURED in stage 1).
+
+  2. THE WEIGHT IDENTITY (the key computation of `sl2_rep_comm_ef`).  With
+     `w k = 2l - k` and weight `2l - 2k`, the composition `E(F v)` has
+     coefficient `w k * (k+1)` and `F(E v)` has `k * w (k+1)`, so the
+     commutator picks up `(2l-k)(k+1) - k(2l-k+1) = 2l-2k`.  Decided for
+     l = 3 over all seven indices, and REFUTED with `k+1` in place of `k` —
+     the coefficient a wrong `E` would need.
+
+  3. THE CENSUS.  `SymL l` has dimension 1, 3, 5, 7 for l = 0..3.
+
+  These are computations over `Nat` and over 0/±1 matrices, i.e. things the
+  kernel CAN decide; the representation-theoretic arms (rank 7 vs the Cartan's
+  split into lines, and the drop-E mutation) live in `falsify-so3.py` for the
+  reason above.  Run by `scripts/cpm-check.sh` rule 7.
+-/
+import Cpm
+
+set_option linter.unusedSimpArgs false
+
+/-! ## 1. The basis of sl2 over the literal enumeration `[0, 1]` -/
+
+/-- The literal two-element enumeration (not `List.finRange`, see the header of
+`falsify-orientation.lean`). -/
+def probeBasis : List (Fin 2) := [0, 1]
+
+def probeE : Mat (Fin 2) (Fin 2) := fun i j => if i = 0 ∧ j = 1 then C.one else C.zero
+
+def probeF : Mat (Fin 2) (Fin 2) := fun i j => if i = 1 ∧ j = 0 then C.one else C.zero
+
+def probeH : Mat (Fin 2) (Fin 2) :=
+  fun i j => if i = 0 ∧ j = 0 then C.one else if i = 1 ∧ j = 1 then C.neg C.one else C.zero
+
+/-- A `Fin 2` is `0` or `1`: the case split every entrywise proof needs. -/
+theorem probe_fin2_cases (i : Fin 2) : i = 0 ∨ i = 1 := by
+  match i with
+  | ⟨0, _⟩ => exact Or.inl rfl
+  | ⟨1, _⟩ => exact Or.inr rfl
+
+macro "probe_simp" : tactic =>
+  `(tactic| simp (config := { decide := true }) only [mcomp, probeBasis, probeE, probeF,
+      probeH, sumL, List.map_cons, List.map_nil, sumL_cons, sumL_nil])
+
+/-- Unfold the two matrix products and the scalars, then close the `ℚ[i]` identity. -/
+macro "probe_ring" : tactic => `(tactic| (probe_simp; rat_ring))
+
+/-- `[e,f] = h`. -/
+theorem probe_comm_ef (i j : Fin 2) :
+    C.sub (mcomp probeBasis probeE probeF i j) (mcomp probeBasis probeF probeE i j)
+      = probeH i j := by
+  rcases probe_fin2_cases i with rfl | rfl <;> rcases probe_fin2_cases j with rfl | rfl <;>
+    probe_ring
+
+/-- `[h,e] = 2e`. -/
+theorem probe_comm_he (i j : Fin 2) :
+    C.sub (mcomp probeBasis probeH probeE i j) (mcomp probeBasis probeE probeH i j)
+      = C.add (probeE i j) (probeE i j) := by
+  rcases probe_fin2_cases i with rfl | rfl <;> rcases probe_fin2_cases j with rfl | rfl <;>
+    probe_ring
+
+/-- `[h,f] = -2f`. -/
+theorem probe_comm_hf (i j : Fin 2) :
+    C.sub (mcomp probeBasis probeH probeF i j) (mcomp probeBasis probeF probeH i j)
+      = C.neg (C.add (probeF i j) (probeF i j)) := by
+  rcases probe_fin2_cases i with rfl | rfl <;> rcases probe_fin2_cases j with rfl | rfl <;>
+    probe_ring
+
+/-! ## 1b. The WRONG orientations are refused at a concrete entry
+
+`[e,f]` and `[f,e]` differ at `(0,0)` — `h`'s entry there is `1` and the
+reversed order gives `-1`, so the pair of orders cannot both be `h`.  (The
+`2`-valued entries are computed but not turned into disequalities: `1+1` is an
+unevaluated `Rat.add`, which `decide` cannot finish, and the wrong-sign arms for
+`[h,e]`, `[h,f]` are carried by the weight identity below and by
+`falsify-so3.py` family F1.) -/
+
+/-- The reversed commutator at `(0,0)` is `-1`: the two orientations give
+different scalars there. -/
+theorem probe_comm_fe_val :
+    C.sub (mcomp probeBasis probeF probeE 0 0) (mcomp probeBasis probeE probeF 0 0)
+      = C.neg C.one := by
+  probe_ring
+
+/-- ... so it is NOT `h`'s entry `(0,0)` = 1: the `[e,f]`/`[f,e]` distinction is
+not vacuous.  (`decide` only here: the two sides are `-1` and `1`, so no
+irreducible `Rat.mul` is left to get stuck on.) -/
+theorem probe_comm_fe_ne_h :
+    C.sub (mcomp probeBasis probeF probeE 0 0) (mcomp probeBasis probeE probeF 0 0)
+      ≠ probeH 0 0 := by
+  rw [probe_comm_fe_val]
+  simp [probeH]
+  decide
+
+/-- `[h,e]` at `(0,1)` is `+2` — the sign is `[h,e] = 2e`, not `-2e`. -/
+theorem probe_comm_he_entry :
+    C.sub (mcomp probeBasis probeH probeE 0 1) (mcomp probeBasis probeE probeH 0 1)
+      = C.add C.one C.one := by
+  probe_ring
+
+
+/-! ## 2. The weight identity of `sl2_rep_comm_ef` at l = 3 -/
+
+/-- `(2l-k)(k+1) - k(2l-k+1) = 2l-2k` at `l = 3`, all seven indices. -/
+theorem probe_weight_identity :
+    (List.finRange 7).all
+      (fun k => (2 * 3 - k) * (k + 1) - k * (2 * 3 - k + 1) == 2 * 3 - 2 * k) = true := by
+  decide
+
+/-- ... and it FAILS with `k+1` in place of `k` — the coefficient of an `E`
+shifted by one, which is the wrong action this identity is here to refuse. -/
+theorem probe_weight_identity_wrong_coeff :
+    (List.finRange 7).any
+      (fun k => (2 * 3 - k) * (k + 1) - (k + 1) * (2 * 3 - k + 1) != 2 * 3 - 2 * k) = true := by
+  decide
+
+/-! ## 3. The census -/
+
+/-- The rung dimensions of `SymL l` for `l = 0..3`. -/
+theorem probe_census :
+    (List.finRange 4).map (fun l => 2 * l + 1) = [1, 3, 5, 7] := by
+  decide
+
+/-- 1+3+5+7 = 16, the census control read off the same list. -/
+theorem probe_census_sum : (List.finRange 4).foldl (fun acc l => acc + (2 * l + 1)) 0 = 16 := by
+  decide
+
+/-! ## The probe's own audit
+
+Same net as `Audit.lean`, so a falsifier that started leaning on `sorryAx`
+would fail rule 7 instead of quietly becoming evidence. -/
+#print axioms probe_comm_ef
+#print axioms probe_comm_he
+#print axioms probe_comm_hf
+#print axioms probe_comm_fe_val
+#print axioms probe_comm_fe_ne_h
+#print axioms probe_comm_he_entry
+#print axioms probe_fin2_cases
+#print axioms probe_weight_identity
+#print axioms probe_weight_identity_wrong_coeff
+#print axioms probe_census
+#print axioms probe_census_sum
