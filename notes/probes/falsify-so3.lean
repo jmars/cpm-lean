@@ -2,7 +2,7 @@
   The U1 falsifier for the SO(3) rung (handoff-so3-plan §5(1), §5(4), §6) —
   the Lean half, at the grain core Lean can actually decide.
 
-  Three families, each able to go RED:
+  Four families, each able to go RED:
 
   1. THE BASIS (0/±1 entries).  `e = [[0,1],[0,0]]`, `f = [[0,0],[1,0]]`,
      `h = [[1,0],[0,-1]]` over the literal enumeration `[0, 1]` of `Fin 2`,
@@ -20,6 +20,14 @@
      the coefficient a wrong `E` would need.
 
   3. THE CENSUS.  `SymL l` has dimension 1, 3, 5, 7 for l = 0..3.
+
+  4. THE ROUTE OF `sl2_irred_7`, at the integer grain: the seven weights
+     `6-2k` are DISTINCT; the Lagrange product `prod_{i != k} (w_j - w_i)`
+     vanishes on every other coordinate and is NONZERO at `j = k` (the char-0
+     denominator the projector divides by); and the kill step's diagonal entry
+     `w_j - w_m` vanishes exactly at `j = m`.  Each arm has its mutation:
+     repeating a weight makes the denominator vanish, which is what the
+     distinctness buys.
 
   These are computations over `Nat` and over 0/±1 matrices, i.e. things the
   kernel CAN decide; the representation-theoretic arms (rank 7 vs the Cartan's
@@ -136,6 +144,54 @@ theorem probe_census :
 theorem probe_census_sum : (List.finRange 4).foldl (fun acc l => acc + (2 * l + 1)) 0 = 16 := by
   decide
 
+/-! ## 4. The route of `sl2_irred_7` at the integer grain -/
+
+/-- The eigenvalue of `H` on `m_k` at `l = 3`. -/
+def probeWeight (k : Fin 7) : Int := 6 - 2 * (k : Int)
+
+/-- `prod_{i != k} (w_j - w_i)`: the scalar the Lagrange projector for `k` puts on
+coordinate `j`. -/
+def probeLagrange (k j : Fin 7) : Int :=
+  (List.finRange 7).foldr
+    (fun i acc => if i == k then acc else (probeWeight j - probeWeight i) * acc) 1
+
+/-- The same with `w_5` set equal to `w_6`: the mutation the distinctness arm needs. -/
+def probeWeightBad (k : Fin 7) : Int := if k == 5 then probeWeight 6 else probeWeight k
+
+def probeLagrangeBad (k j : Fin 7) : Int :=
+  (List.finRange 7).foldr
+    (fun i acc => if i == k then acc else (probeWeightBad j - probeWeightBad i) * acc) 1
+
+/-- The seven weights are pairwise distinct — the hypothesis the projector uses. -/
+theorem probe_weights_distinct :
+    (List.finRange 7).all (fun k => (List.finRange 7).all
+      (fun j => (j == k) || (probeWeight j != probeWeight k))) = true := by
+  decide
+
+/-- The projector's product vanishes on every coordinate other than its own. -/
+theorem probe_lagrange_vanishes :
+    (List.finRange 7).all (fun k => (List.finRange 7).all
+      (fun j => (j == k) || (probeLagrange k j == 0))) = true := by
+  decide
+
+/-- ... and it is NONZERO on its own coordinate: the char-0 denominator is not zero. -/
+theorem probe_lagrange_ne_zero :
+    (List.finRange 7).all (fun k => probeLagrange k k != 0) = true := by
+  decide
+
+/-- MUTATION: with `w_5` repeated as `w_6` the denominator vanishes at some `k`, so
+`probe_lagrange_ne_zero` can go RED — the distinctness arm is load-bearing. -/
+theorem probe_lagrange_bad :
+    (List.finRange 7).any (fun k => probeLagrangeBad k k == 0) = true := by
+  decide
+
+/-- The kill step `H - w_m` is diagonal, and its diagonal entry vanishes exactly at
+`j = m`: it kills the `m`-th coordinate and no other. -/
+theorem probe_kill_diagonal :
+    (List.finRange 7).all (fun m => (List.finRange 7).all
+      (fun j => ((probeWeight j - probeWeight m == 0) == (j == m)))) = true := by
+  decide
+
 /-! ## The probe's own audit
 
 Same net as `Audit.lean`, so a falsifier that started leaning on `sorryAx`
@@ -151,3 +207,8 @@ would fail rule 7 instead of quietly becoming evidence. -/
 #print axioms probe_weight_identity_wrong_coeff
 #print axioms probe_census
 #print axioms probe_census_sum
+#print axioms probe_weights_distinct
+#print axioms probe_lagrange_vanishes
+#print axioms probe_lagrange_ne_zero
+#print axioms probe_lagrange_bad
+#print axioms probe_kill_diagonal

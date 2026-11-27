@@ -32,6 +32,17 @@ concrete data that refuses it:
       fail), so an arm that could not go red is caught here and not at review.
   F6  CENSUS controls: dim SymL l = 1,3,5,7 for l = 0..3, and the sum
       1+3+5+7 = 16.
+  F7  THE ROUTE OF THE THEOREM (`sl2_irred_7`), independent of Lean: the KILL
+      step `H - lambda_m` has a 1-dimensional kernel — exactly the coordinate
+      line at m — and never creates a nonzero coordinate, so a nonzero vector
+      that is not an eigenvector has its support STRICTLY shrunk by it; the
+      LAGRANGE product prod_{mu != lambda_k} (lambda_j - mu) is 0 for j != k
+      and nonzero at j = k (the projector that isolates the k-th coordinate);
+      and {E,F} alone already carries each monomial line to all 7.
+  F8  MUTATIONS of the route (each arm must be able to go RED): repeat a weight
+      (lambda_5 := lambda_6) and the Lagrange isolation arm FAILS; drop `F` from
+      the generator set and the rank arm FAILS at m_0 (as dropping `E` does, F5).
+      The shipped probe stays green — the arms are not vacuous.
 
 Why Python: core `Rat`'s operations are `@[irreducible]`, so the kernel cannot
 evaluate a concrete rational (MEASURED in stage 1), and the Lean half of this
@@ -235,10 +246,90 @@ check(f"dim SymL l for l = 0..3 is 1,3,5,7 (measured {dims})", dims == [1, 3, 5,
 check("1 + 3 + 5 + 7 = 16", sum(dims) == 16)
 check("the 7 rung is SymL 3 and nothing else in this range", dims[3] == 7)
 
+# ---------------------------------------------------------------- F7
+
+print("F7 — the route of sl2_irred_7: the kill step, the Lagrange projector, the E/F spread")
+
+
+def weight(l, k):
+    """The eigenvalue of H on m_k, as an integer."""
+    return 2 * l - 2 * k
+
+
+def kill(l, k, v):
+    """(H - lambda_k) applied to v — the step the proof iterates."""
+    return [(Q(weight(l, j)) - Q(weight(l, k))) * a for j, a in enumerate(v)]
+
+
+def support(v):
+    return [i for i, a in enumerate(v) if a != 0]
+
+
+for k in range(symL_dim(l)):
+    # the kernel of the kill step is the coordinate line at k, and nothing else
+    kill_cols = [kill(l, k, basis(l, j)) for j in range(symL_dim(l))]
+    check(f"m_{k}: (H - {weight(l, k)}) m_{k} = 0 (m_{k} is in the kernel)",
+          is_zero(kill(l, k, basis(l, k))))
+    check(f"m_{k}: the kill step has rank 6, so its kernel is exactly the m_{k} line",
+          rank(kill_cols, symL_dim(l)) == 6)
+
+gen = [Q(1), Q(2), Q(3), Q(5), Q(7), Q(11), Q(13)]
+for k in range(symL_dim(l)):
+    check(f"generic v: the kill step at {k} never creates a nonzero coordinate",
+          set(support(kill(l, k, gen))) <= set(support(gen)))
+    check(f"generic v: the kill step at {k} removes coordinate {k}",
+          k not in support(kill(l, k, gen)))
+check("generic v: the kill step STRICTLY shrinks the support (v is not an eigenvector)",
+      len(support(kill(l, 3, gen))) < len(support(gen)))
+check("a monomial IS an eigenvector: the kill step at its own weight annihilates it",
+      is_zero(kill(l, 4, basis(l, 4))))
+
+
+def lagrange(weights, k, j):
+    """prod_{mu != lambda_k} (lambda_j - mu), the projector's scalar at j."""
+    out = Q(1)
+    for i, mu in enumerate(weights):
+        if i != k:
+            out *= Q(weights[j]) - Q(mu)
+    return out
+
+
+weights7 = [weight(l, k) for k in range(symL_dim(l))]
+for k in range(symL_dim(l)):
+    check(f"Lagrange at {k}: the product VANISHES on every other coordinate j != {k}",
+          all(lagrange(weights7, k, j) == 0 for j in range(symL_dim(l)) if j != k))
+    check(f"Lagrange at {k}: the product is NONZERO at j = {k} (a char-0 denominator)",
+          lagrange(weights7, k, k) != 0)
+
+for k in range(symL_dim(l)):
+    check(f"m_{k}: {{E,F}} alone already spans all 7 (the raise/lower chain)",
+          orbit_rank((E, F), l, basis(l, k)) == 7)
+
+# ---------------------------------------------------------------- F8
+
+print("F8 — mutations of the route (each arm must be able to go RED)")
+
+repeated = [weight(l, k) for k in range(symL_dim(l))]
+repeated[5] = repeated[6]          # lambda_5 := lambda_6 — the weights stop being distinct
+check("with a REPEATED weight the projector's DENOMINATOR vanishes at the two "
+      "identified lines, so the isolation arm FAILS (F7 can go red)",
+      any(lagrange(repeated, k, k) == 0 for k in range(symL_dim(l))))
+check("the repeated-weight mutation is confined to the two lines it identifies: the "
+      "numerator still vanishes at the OTHER coordinates, so the arm fails for the "
+      "reason claimed and not by accident",
+      all(lagrange(repeated, 0, j) == 0 for j in range(symL_dim(l)) if j != 0))
+
+for k in range(symL_dim(l) - 1):
+    check(f"m_{k}: {{E,H}} alone (F dropped) spans only {k + 1} < 7, so the rank arm "
+          f"depends on F too", orbit_rank((E, H), l, basis(l, k)) == k + 1)
+check("the F-drop mutation does not kill m_6 (E alone spans 7 from the top) — "
+      "which is why the rank arm tests EVERY basis vector",
+      orbit_rank((E, H), l, basis(l, symL_dim(l) - 1)) == 7)
+
 print()
 if FAILS:
     print(f"FALSIFIER RED: {len(FAILS)} check(s) failed:")
     for f in FAILS:
         print(f"  - {f}")
     raise SystemExit(1)
-print("FALSIFIER GREEN: 6 families, every wrong candidate refused, every control holds")
+print("FALSIFIER GREEN: 8 families, every wrong candidate refused, every control holds")
