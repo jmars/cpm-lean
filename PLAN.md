@@ -615,3 +615,66 @@ theorems total, 18 choice-free). Divergences, each deliberate and measured:
     this unit, not before it; the Lean-side refutations are the compiled
     theorems `prepare_not_tp`, `bit_swap_tp` and their audits. Recorded here
     because the plan's §8 discipline asked for the probe first.
+
+## 11. Colimits in `[ωᵒᵖ, CPM]`: the ω-chain universal property and finite coproducts (U1+U2, w305)
+
+The unit after the Dcare bridge, human-approved 2026-11-27. It closes the
+FACTORING direction stage 4 left open and lands the pointwise coproducts that
+make "levelwise colimits in CPM" honest. `Cpm/Colimit.lean` (import
+`Cpm.Fixpoint`); the falsifier `notes/probes/falsify-colimit.lean` was written
+and committed FIRST (8b0001f, before the construction), and `cpm-check.sh` was
+not edited — rules 5/6/7 glob the new files automatically.
+
+**What U1 claims, in the wording it can defend.** The constructed ω-chain
+colimit in `[ωᵒᵖ, CPM]` satisfies the universal property: every cocone over the
+chain (`Cocone`: legs `φₙ : A → Q.obj n`, each a channel, with the one-step
+square `φₙ ∘ step = Q.res n (n+1) ∘ φₙ₊₁` — the chain map INSIDE the leg)
+factors through it as a natural transformation (`cocone_factors`), and the
+mediating arrow is unique (`cocone_unique`, stated between two DIFFERENT natural
+transformations, never an arrow against itself). The headline is
+`omega_chain_colimit_up`.
+
+**The caveat, stated rather than smoothed.** The chain space is CONSTANT
+(`chainP C`'s level `n` is `C.A` for every `n`) and the colimit's own legs are
+the identity presentation, so `u ∘ ιₙ = φₙ` pins `u`'s level-`n` action to be
+the leg's — uniqueness is leg-forced and nearly immediate. This is the
+universal property of the colimit of a chain of a FIXED space (the form the
+guarded fixpoint needs), NOT a general colimit universal property. Growing-space
+chains are deferred (see below).
+
+**What U2 claims.** CPM has finite coproducts: the direct sum of two channels is
+the block Kraus list over the `Sum` index (`blockOps`, `blockOps_tp` in general),
+the injections `injL`/`injR` are channels, and the two-channel universal property
+holds — the mediating block map `[f g]` is a channel (`copair_tp`, over the
+DISJOINT UNION index `κ ⊕ μ`: over the product index the cross terms `fᵢ†gⱼ`
+enter the TP sum and it fails) and it composes back to the pair
+(`copair_comp_injL`, `copair_comp_injR`). Run at concrete grain on
+`Bool ⊕ Bool` (`block_dephase_tp`, `copair_dephase_comp_injL`). The NEGATIVE
+half is stated beside the positive one: `proj_not_tp` — the projection
+`π₁ : Bool ⊕ Bool → Bool` is NOT a channel, so CPM has finite coproducts and NOT
+products; the mechanism is the second block of the TP sum being `0` where the
+identity has `1` (not `1 + 1 ≠ 1`, which is `prepare_not_tp`'s). One compiled
+statement carries the whole claim: `cpm_coproducts_not_products`.
+
+**Named-not-built** (so a later slot cannot read more into the file than it
+says): growing-space (`GradedPresheaf`) chains — deferred as its own unit, they
+are where W2's growing stream lives and they deserve their own falsifier;
+products in CPM (refuted, not built); coequalizers; arbitrary-diagram colimits;
+the Grothendieck construction / ind-completion. `kron` (`Cpm/Mat.lean:151`) is
+the TENSOR, not the direct sum.
+
+**Falsifiers** (`notes/probes/falsify-colimit.lean`, each mutation-tested in
+/tmp before it was relied on): a nonzero off-diagonal block is not TP (the
+zero-off-diagonal mutation makes that theorem RED); the diagonal-only cocone
+square does not force naturality (the reset presheaf with dephasing legs — the
+dephasing-off-diagonal mutation makes it RED); and two DIFFERENT natural
+transformations that agree at level 0 and differ at level 1, so the uniqueness
+arm needs every level (the agreeing-level-1 mutation makes it RED).
+`falsify-fixpoint.py` F5 (the non-idempotent swap tick) is cited, not rebuilt.
+Against the real file: weakening `step_ok` to `n = m` makes `cocone_factors`
+RED, and putting the chain map OUTSIDE the leg does not typecheck — both
+MEASURED in /tmp on copies.
+
+**Gate.** `cd cpm-lean && ulimit -n 16384 && bash scripts/cpm-check.sh` -> exit
+0, ALL 7 RULES PASS (328 theorems audited, 65 choice-free; every new axiom
+inside `{propext, Quot.sound, Classical.choice}`).
