@@ -98,10 +98,12 @@ lake project with **no requires** (like `dcare/lean/lakefile.toml:1-6`, whose
 1. The mathlib-only assets (PosSemidef, CategoryTheory) do not cover CPM(FdHilb)'s
    morphisms or the Choi/Kraus equivalence — the lane's real work is hand-built either
    way (MEASURED grep above).
-2. Pure core keeps the axiom policy at **{propext, Quot.sound}, zero Classical.choice,
-   zero sorryAx** — consistent with dcare/geometry-lean (MEASURED audits), and the
-   lane's theorems stay usable inside dcare-style gates. Mathlib forces declaring
-   choice (brief's own warning, §2b).
+2. Pure core keeps the axiom policy at **zero sorryAx** and inside a three-axiom
+   allowlist; the plan originally claimed {propext, Quot.sound} with zero
+   `Classical.choice`, which stage 1 MEASURED to be unattainable over core `Rat` (§5:
+   27/27 `Rat` lemmas carry choice), so the shipped allowlist is the standard three.
+   Still zero-dependency and still sorry-free. A mathlib route would not improve the
+   axiom story (brief's own warning, §2b).
 3. Zero-dependency means `lake build` is offline and deterministic, and the gate
    cannot trip on network or a moved upstream (the v4.35.0 pin problem disappears).
 4. The runnable-instance requirement (anti-spin-by-fiat) is met by concrete
@@ -152,11 +154,16 @@ named symptom):
 3. **No live sorry** — `rg "declaration uses 'sorry'"` on the build log fails
    (geo-check.sh:37-40).
 4. **Axiom audit** — `lake env lean Audit.lean` (lean-check.sh:12); then MECHANICAL bans
-   on the audit output: `sorryAx` (geo-check.sh:49-52), **`Classical.choice`** (this
-   lane's stricter rule — pure-core zero-choice; spike10 MEASURED that `simp` leaks it,
-   so the ban is what enforces the policy), and `Lean.ofReduceBool` (no native_decide;
-   aion/scripts/check-lean-guard.sh:2 pattern). Every axiom printed must be in
-   {propext, Quot.sound}.
+   on the audit output: `sorryAx` (geo-check.sh:49-52), `Lean.ofReduceBool` and
+   `Lean.trustCompiler` (no native_decide; aion/scripts/check-lean-guard.sh:2 pattern).
+   Every axiom printed must be in the allowlist **{propext, Classical.choice,
+   Quot.sound}**, checked mechanically (cpm-check.sh:68-74), and the gate prints the
+   choice-free count (11 of 78 at stage 1). The allowlist is the standard three, NOT the
+   zero-choice pair this plan first asked for: MEASURED, every core Lean 4.35 `Rat`
+   algebra lemma carries `Classical.choice` (27/27 — `Rat.add_assoc`, `Rat.mul_comm`,
+   `Rat.mul_add`, `Rat.le_total`, `Rat.mul_nonneg`, … all print `[propext,
+   Classical.choice, Quot.sound]`), because their `simp` proofs are where the choice
+   comes from; every theorem about ℚ[i] therefore inherits it. See §5 and ledger #1238.
 5. **Audit completeness** — every `theorem NAME` declared in `Cpm/*.lean` must appear
    as `#print axioms Cpm.NAME` in Audit.lean (geo-check.sh:54-63; a theorem missing from
    the audit escapes the sorryAx net).
@@ -169,7 +176,11 @@ named symptom):
    hash of the manifest file itself. cpm-lean never touches `dcare/lean`, so that gate
    cannot trip; cpm-check.sh additionally re-verifies dcare/lean against
    `../geometry-lean/scripts/dcare-lean.manifest` (read-only reference) so the new lane
-   fails loudly if it ever dirties the calculus. No top-level gate enumerates lanes
+   fails loudly if it ever dirties the calculus. That manifest is STALE ON MAIN (ledger
+   #1239: 5 files added, 2 changed — pre-existing, not this lane's to repair), so the
+   gate exempts exactly that divergence and **pins the exemption to the recorded
+   (path, sha256) pairs** rather than to paths: a fresh hash on any exempted path is an
+   unrecorded line and FAILS. No top-level gate enumerates lanes
    (MEASURED: the lane gates are channel-sim/check.sh, aion/check.sh,
    dcare/scripts/lean-check.sh, geometry-lean/scripts/geo-check.sh,
    physical-iso paper-check/sync-check — each reads only its own tree plus
@@ -177,17 +188,41 @@ named symptom):
 7. **Probe discipline** — any spike cited by a future paper slot compiles standalone
    via `lake env lean` (lean-check.sh:38-47 pattern).
 
-## 5. Axiom policy (chosen and justified)
+## 5. Axiom policy (as SHIPPED, and the measurement that changed it)
 
-**Allowlist {propext, Quot.sound}; zero Classical.choice; zero sorryAx; mechanically
-enforced by gate rules 4-5.** Justification: (a) consistency with the dcare/geometry
-lanes whose audits MEASURE zero choice, keeping this lane's theorems importable into
-dcare-style zero-choice gates; (b) the brief's warning that the dcare zero-choice
-allowlist cannot carry a mathlib route is exactly why the lane is pure core; (c)
-MEASURED caveat recorded for the coders: `simp`/`by_cases` can leak
-`Classical.choice` in pure core (spike10), so the proof-style rule is rfl/rw/cases
-first, and if a genuinely needed proof requires choice, that is a policy exception to
-raise with the human (ledger row), never a silent carry.
+**Allowlist {propext, Classical.choice, Quot.sound}; HARD bans on `sorryAx`,
+`Lean.ofReduceBool` and `Lean.trustCompiler`; the allowlist check is mechanical (gate
+rule 4) and the choice-free count is printed on every run.** Human ratification of this
+policy is PENDING (chat #405): this section describes what the lane ships today, it does
+not pre-decide what the human will accept.
+
+Why the policy this plan originally chose — allowlist {propext, Quot.sound}, zero
+`Classical.choice` — is not what shipped, MEASURED on Lean 4.35.0 in this container:
+**27/27 core `Rat` algebra lemmas carry `Classical.choice`** (`Rat.add_assoc`,
+`add_comm`, `mul_assoc`, `mul_comm`, `mul_add`, `add_mul`, `neg_mul`, `mul_neg`,
+`neg_add`, `zero_add`, `add_zero`, `one_mul`, `mul_one`, `zero_mul`, `mul_zero`,
+`neg_neg`, `add_neg_cancel`, `sub_self`, `mul_nonneg`, `add_nonneg`, `le_total`,
+`le_refl`, `le_trans`, `add_le_add_left`, `neg_le_neg_iff`, `mul_le_mul_of_nonneg_left`,
+`abs_nonneg` — each prints `[propext, Classical.choice, Quot.sound]`). The choice is in
+their `simp` proofs, not in `Rat`'s definition, and ℚ[i] is `Rat`-valued, so **no theorem
+about ℚ[i] can be zero-choice while stating its algebra with core `Rat` lemmas**. The
+measured consequence: 11 of 78 stage-1 theorems are choice-free (`C.ext`, `C.neg_zero`,
+`C.conj_zero`, `C.conj_one`, `dagger_id`, `fin2_nodup`, `fin2_complete`, `hadamard_00`,
+`hadamard_11`, `swap_00`, `swap_01`).
+
+**The zero-choice alternative, measured and NOT taken: a ℤ[i] lane.** `Int`, `Nat` and
+`List` lemmas are choice-free (MEASURED: `Int.add_assoc` prints `[propext]`,
+`Nat.add_assoc` prints nothing at all), so scalars over ℤ[i] would keep the original
+allowlist — but it changes the mathematics (the lane is CPM(FdHilb) over ℚ(i), not over a
+ring without division), and stage 2's `IsPSD`/Choi content needs the order and the
+`|z|²` division that ℤ[i] lacks. Recorded as the priced alternative, not as the lane.
+
+What the policy keeps from the original: `sorryAx` and the two `Lean` trust axioms are
+HARD bans (rule 4, not a count), the allowlist is checked mechanically instead of by eye,
+and the choice-free count is printed every run so drift toward choice is visible in the
+gate output. The proof-style guidance stands too — `rfl`/`rw`/`cases` first, `simp` where
+it is the only way — and a genuinely needed axiom outside the allowlist is a ledger
+exception raised with the human, never a silent widening of the list.
 
 ## 6. Stage breakdown (each stage: files, exact theorems, poseability, anti-fiat check)
 
@@ -204,6 +239,37 @@ maps; finite-dim so no completeness question). Dagger category + tensor:
   `Fin n` matrices with compiled dagger laws (spike10 MEASURED the shape compiles in
   pure core). No abstract interface is landed.
 - Poseable: nothing yet (Q1–Q3 need channels).
+
+#### Stage 1 note — `IsPSD` over ℚ(i) is STRICTLY STRONGER than quadratic-form non-negativity
+
+`Cpm/Dagger.lean:21-28` defines `IsPSD αs A := ∃ B, A = mcomp αs (dagger B) B`, i.e.
+`A = B†B` — a sum of Hermitian squares. Over ℂ the two readings coincide (a Hermitian
+matrix whose quadratic form is non-negative is `B†B`); over **ℚ(i), where the lane lives,
+they do not**, and the difference decides stage 2's primary definition, so it is recorded
+here instead of living only in a source comment.
+
+**Witness: `J = [[3]]`, the 1×1 matrix with entry 3, over ℚ(i).**
+- *Weak reading (quadratic form).* For `v = (z)`, `v† J v = 3·|z|²`, and
+  `|z|² = re² + im² ≥ 0` in ℚ (`C.normSq`), so `J` is non-negative on every `v`.
+- *Strong reading (`IsPSD`).* On 1×1, `B†B = conj(b)·b = |b|² = x² + y²` with
+  `x, y ∈ ℚ`, so `∃B, J = B†B` asks for `3 = x² + y²` in ℚ. Multiply out by a common
+  denominator `n`: `3n² = a² + b²` in ℤ. The sum-of-two-squares theorem (a positive
+  integer is a sum of two squares iff every prime `≡ 3 (mod 4)` has even exponent) rules
+  it out: `3` divides `3n²` to the exponent `1 + 2·v₃(n)`, which is odd. So no such `b`
+  exists and **`J` is not `IsPSD`** — the strict gap is real, not a definitional quibble.
+  (MEASURED: `3` is not a sum of two rational squares. INTERPRETATION: that this is the
+  witness the stage-2 falsifier should carry.)
+
+**Consequence for stage 2 — this overrides the original recommendation of §10.2.** The
+naive **"Choi PSD ⟺ Kraus" is FALSE over ℚ(i)** with PSD read as quadratic-form
+non-negativity: `choi_psd_iff_kraus` (§6 stage 2) would be false as stated, `J=[[3]]`
+refuting it in the ⟸ direction. Stage 2 must therefore take **Kraus /
+sum-of-Hermitian-squares as the PRIMARY definition** of a channel
+(`∃ Kᵢ, Σ Kᵢ†Kᵢ = I`), derive the Choi matrix and its PSD property from it, and state
+quadratic-form non-negativity only as the **one-way consequence** (`IsPSD A → v† A v` is
+a sum of `|…|²` hence non-negative) — never as the definition. `J=[[3]]` is the witness
+that must appear in stage 2's falsify-first artefact (PLAN §8): a stage-2 file that
+states the equivalence in both directions is refuted by a 1×1 matrix.
 
 ### Stage 2 — CPM(FdHilb) via Choi-PSD / Kraus (`Cpm/Choi.lean`, `Cpm/Kraus.lean`, `Cpm/CPM.lean`)
 A channel A→B = CP TP map, represented two ways and proved equivalent:
@@ -273,9 +339,10 @@ banked green at toy grain, ledger #1232, now categorical), `serialization_semant
   miss a sign — symptom: a stage theorem whose `#print axioms` is clean but whose
   statement is wrong; caught by the per-stage falsifier (commit a counterexample/README
   falsifier before the probe, channel-sim's fa44c2d discipline) and by the audit.
-- `simp` leaking `Classical.choice` (MEASURED spike10): a zero-choice gate would go red
-  mid-stage — symptom: gate rule 4 FAIL on an otherwise green build; remedy is
-  proof-style (rfl/rw/cases), and a genuine need is a ledger exception, not a bypass.
+- `simp` leaking `Classical.choice` (MEASURED spike10): the plan's zero-choice gate would
+  have gone red on the first stage — MEASURED unattainable over `Rat` (§5), so the shipped
+  allowlist carries the standard three and the count is printed; the symptom of real
+  drift is that count falling, and an axiom outside the three is still a hard FAIL.
 - Mathlib drift: if the stage-2 review reopens the mathlib option, the pin must be tag
   `v4.35.0` (master is at v4.37.0-rc1) — symptom: build breaks after an upstream move;
   the pure-core verdict avoids this by construction.
@@ -304,7 +371,13 @@ banked green at toy grain, ledger #1232, now categorical), `serialization_semant
    recommend keeping the public lane zero-choice and isolating any mathlib companion
    like dcare's `restricted/` (compiled separately, never imported publicly).
 2. Whether stage 2 represents channels by Choi or Kraus as the PRIMARY definition —
-   recommend Choi-PSD primary (the TP condition is one equation `Tr_B J = I` and PSD
-   is the order predicate), Kraus derived via `choi_psd_iff_kraus`.
+   **answered by stage 1, against this section's original recommendation: Kraus /
+   sum-of-Hermitian-squares.** Choi-PSD primary was recommended because the TP condition
+   is one equation, but over ℚ(i) that definition is too weak: quadratic-form
+   non-negativity is STRICTLY weaker than `∃B, A = B†B` (witness `J=[[3]]` — 3 is not a
+   sum of two rational squares, §6 stage-1 note), so "Choi PSD ⟺ Kraus" fails in the ⟸
+   direction and the equivalence `choi_psd_iff_kraus` would be false as originally
+   worded. Stage 2 states `∃ Kᵢ, Σ Kᵢ†Kᵢ = I` as primary, derives Choi-PSD from it, and
+   keeps quadratic-form non-negativity as the one-way consequence.
 3. Paper slot go/no-go after stage 2 — human's call (ledger #1234); recommendation:
    decide only with a landed runnable instance and a falsifier on record.

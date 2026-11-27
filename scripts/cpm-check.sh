@@ -15,7 +15,8 @@
 #      PLAN.md §6 is declared AND audited;
 #   6. cpm-lean's own content manifest matches, and dcare/lean still matches
 #      geometry-lean/scripts/dcare-lean.manifest (this lane must not dirty the
-#      calculus it sits beside);
+#      calculus it sits beside) — except a known-stale set pinned to recorded
+#      (path, sha256) pairs, so a fresh edit to an exempted path still fails;
 #   7. probe discipline: every probe under notes/probes/ compiles standalone
 #      via `lake env lean` with no sorryAx — the rule a later paper slot needs.
 #
@@ -127,24 +128,30 @@ echo "$(wc -l < /tmp/cpm-manifest-now.txt) files under cpm-lean match the manife
 # known-stale set, and prints that set, rather than making this lane red for a
 # pre-existing condition it must not repair (dcare/ and geometry-lean/ are
 # read-only here, and regenerating their manifest is forbidden).
+#
+# The known-stale set is pinned to (path, sha256) PAIRS, not to paths: the
+# hashes below are the ones MEASURED on the main tree for those seven entries.
+# A fresh edit to any of them is therefore a CHANGED line whose hash is not in
+# the set, and it FAILS — matching by path alone would have hidden exactly the
+# edit this rule exists to catch.
 find ../dcare/lean -name .lake -prune -o -type f -print | sort | xargs sha256sum \
   | sed 's#\.\./##' > /tmp/cpm-dcare-now.txt
 awk 'NR==FNR { rec[$2] = $1; next }
      { now[$2] = $1 }
      END {
-       for (p in now) if (!(p in rec)) print "ADDED " p;
-       for (p in rec) if (!(p in now)) print "REMOVED " p;
-       for (p in now) if ((p in rec) && rec[p] != now[p]) print "CHANGED " p;
+       for (p in now) if (!(p in rec)) print "ADDED " p " " now[p];
+       for (p in rec) if (!(p in now)) print "REMOVED " p " " rec[p];
+       for (p in now) if ((p in rec) && rec[p] != now[p]) print "CHANGED " p " " now[p];
      }' ../geometry-lean/scripts/dcare-lean.manifest /tmp/cpm-dcare-now.txt | sort \
   > /tmp/cpm-dcare-delta.txt
 cat > /tmp/cpm-dcare-known.txt <<'KNOWN'
-ADDED dcare/lean/Dcare/Bridge.lean
-ADDED dcare/lean/Dcare/CompSubst.lean
-ADDED dcare/lean/Dcare/DerivSubst.lean
-ADDED dcare/lean/Dcare/Reduction.lean
-ADDED dcare/lean/Dcare/Rename.lean
-CHANGED dcare/lean/Audit.lean
-CHANGED dcare/lean/Dcare.lean
+ADDED dcare/lean/Dcare/Bridge.lean 2d438d8bfa67a27bc35567feb21ee9018238e6f574bd25ab8c78acb89c89d49b
+ADDED dcare/lean/Dcare/CompSubst.lean 2d797f21def4ed033ce833229729548ed6d99370a5ad99eadb746aa1be8db567
+ADDED dcare/lean/Dcare/DerivSubst.lean 11974ae11c71fccaf3decace39a95a2ae831570840be845a32d501e66a77c6a8
+ADDED dcare/lean/Dcare/Reduction.lean 86021d3463d124e39d46631b4fcc58db6daa1eabc6a9c44d79897acf426bc473
+ADDED dcare/lean/Dcare/Rename.lean 7bcb226842fcf446beb50e93e3fbbb45137f1cd7b5e816354e5d4ec3179585f9
+CHANGED dcare/lean/Audit.lean fb28366a01ad24858d3f23a39385769d0595692bb871ac7ffd3a895b7f3933cf
+CHANGED dcare/lean/Dcare.lean 006cae0c32c64309e2a1c5a97492cf735f6aa9f5815f8e2382dfe964211ad979
 KNOWN
 sort /tmp/cpm-dcare-known.txt > /tmp/cpm-dcare-known-sorted.txt
 unexplained=$(awk 'NR==FNR { known[$0] = 1; next } !($0 in known)' \
