@@ -1,6 +1,6 @@
 /-
-  Cpm/SO3.lean — the sl2 core of the SO(3) continuous rung (U1 of
-  handoff-so3-plan §5/§7).
+  Cpm/SO3.lean — the sl2 core of the SO(3) continuous rung, and the rung's
+  irreducibility (U1 and U2 of handoff-so3-plan §5/§7).
 
   The rung is built ALGEBRAICALLY: `sl2` over the scalars ℚ(i) of `Cpm/C.lean`,
   with the rung as a module `SymL l` of the monomials `x^(2l-k) y^k` of the
@@ -821,6 +821,7 @@ theorem sl2_spread (W : SymL 3 → Prop)
         have h2 : j.val < 7 := j.isLt
         omega
 
+set_option linter.unusedVariables false in
 /-- **The headline.** `SymL 3` — the rung of dimension 7 — is irreducible under
 the full `sl2(ℚ(i))`: every subspace closed under `E`, `F` and `H` is either zero
 or everything. (The falsifier `so2_lines_7` shows the one-axis subalgebra does not
