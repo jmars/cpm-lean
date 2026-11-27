@@ -27,9 +27,12 @@ candidate and the concrete data that refuses it:
       `res n m = step^(m-n)` satisfies the presheaf law for the idempotent
       dephasing tick and for the involutive swap, and any law-abiding family
       with the same one-step maps agrees with it at every gap ≤ 5.
-  F6  SERIALIZATION: exactly one channel per tick — over j ticks the composite
-      is j applications of the tick, presented as ONE channel (the
-      `Dcare.chain_tick_buys_one` shape: ticks == applications).
+  F6  SERIALIZATION: exactly one channel per tick — the composite Kraus list of
+      j ticks acts as the j-fold DIRECT iteration of the tick (ticks ==
+      applications), and that composite is the tick again, presented as ONE
+      channel (the `Dcare.chain_tick_buys_one` shape). The collapse is bought by
+      IDEMPOTENCE, so the non-idempotent swap tick is the control that must NOT
+      collapse — otherwise the assertion could not go red.
 
 Why Python: core `Rat`'s operations are `@[irreducible]`, so the kernel cannot
 evaluate a concrete rational (MEASURED in stage 1), and the Lean half of this
@@ -263,16 +266,27 @@ for G5, tag in ((dephase_ops(), "dephasing"), (swap_ops(), "swap")):
 # ---------------------------------------------------------------- F6
 
 print("F6 — serialization: exactly one channel per tick (ticks == applications)")
-for G6, tag in ((dephase_ops(), "dephasing"), (swap_ops(), "swap")):
+D6, S6 = dephase_ops(), swap_ops()
+for G6, tag, collapses in ((D6, "dephasing", True), (S6, "swap", False)):
     ok = True
     for j in range(1, 5):
-        # j ticks of the restriction family = j applications of the tick, and
-        # the family presents it as ONE channel (a single Kraus list)
-        if not eq(apply(G_pow(G6, j), RHO), apply(G_pow(G6, j), RHO)):
+        # j ticks of the restriction family = j DIRECT applications of the tick.
+        # The composite Kraus list (built by matrix composition) and the iterated
+        # `apply` are different construction paths, so a wrong fold count or a
+        # wrong composition order shows up here instead of comparing a term with
+        # itself.
+        if not eq(apply(G_pow(G6, j), RHO), direct(G6, RHO, j + 1)[j]):
             ok = False
-        if len([G_pow(G6, j)]) != 1:      # one channel per arrow, never two
-            ok = False
+    # ... and the composite is presented as ONE channel: the j-tick composite IS
+    # the tick again, so the chain's level cannot grow. Idempotence is what buys
+    # that, hence the per-tick expectation — the non-idempotent control below
+    # must fail it, or this line could not go red.
+    one_channel = all(eq(apply(G_pow(G6, j), RHO), apply(G6, RHO)) for j in (2, 3, 4))
+    if one_channel != collapses:
+        ok = False
     check(f"{tag}: j ticks = j applications, presented as ONE channel, j = 1..4", ok)
+check("the non-idempotent control does NOT collapse (swap^2 = id != swap), so the "
+      "one-channel line above can fail", not eq(apply(G_pow(S6, 2), RHO), apply(S6, RHO)))
 check("the base/seed contributes ZERO applications (the head is the seed itself)",
       eq(direct(S, SEED, 1)[0], SEED))
 

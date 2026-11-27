@@ -417,10 +417,12 @@ and the headline `guarded_fixpoint_unique`, `serialization_semantic`, and the co
 `dephase_stream_stabilizes`, `dephase_fixpoint_unique`). `Cpm.lean` imports it;
 `Audit.lean` audits all 24 new theorems (207 total). The two falsifier probes
 were written and green BEFORE the construction: `notes/probes/falsify-fixpoint.py`
-(6 families, 25 checks: guarded productivity/guess-independence as controls;
+(6 families, 26 checks: guarded productivity/guess-independence as controls;
 unguarded non-uniqueness; the W3 "fixpoint as a CPM state" refuted; the
 `res n m = tick`-everywhere candidate; the anti-guarded head; the derived family's
-functoriality and forcing; the tick count) and `notes/probes/falsify-fixpoint.lean`
+functoriality and forcing; the tick count, compared against the j-fold DIRECT
+iteration and its one-channel presentation against the non-idempotent control)
+and `notes/probes/falsify-fixpoint.lean`
 (abstract grain: prefix stabilization, uniqueness, unguarded non-uniqueness,
 anti-guarded head dependence, the wrong family, and the W3 non-collapse).
 Divergences and narrowings, each deliberate:
