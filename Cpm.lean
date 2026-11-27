@@ -5,3 +5,7 @@ import Cpm.Instance
 import Cpm.Kraus
 import Cpm.Choi
 import Cpm.CPM
+import Cpm.Omega
+import Cpm.Presheaf
+import Cpm.Shift
+import Cpm.Tower
