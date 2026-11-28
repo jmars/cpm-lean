@@ -794,6 +794,6 @@ and enters only rule 6's manifest, which was regenerated through the gate's own 
 **What P1 does not write** (later units, each with both paper gates green): the per-stage
 sections (the theorem tables and the falsifier probes of §6 stages 1–4), the compiled-walls
 section, a conclusion, LaTeX, and whatever rows those sections cite. The blueprint's
-ceiling is 11000 words and P1 uses 3886, so the growth is budgeted rather than open. The
+ceiling is 11000 words and P1 uses 3891, so the growth is budgeted rather than open. The
 row set is seven and grows only when a section cites something new — a reference with no
 row is a gate failure, not a footnote.
