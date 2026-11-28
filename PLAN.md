@@ -787,7 +787,8 @@ cd cpm-lean && bash scripts/paper-check.sh && bash scripts/sync-check.sh \
 
 -> PAPER-CHECK ALL GREEN; SYNC-CHECK ALL GREEN (31 lane names + 3 calculus names pinned
 to declarations); cpm-check ALL 7 RULES PASS (347 theorems audited, 72 choice-free, 36
-files, the dcare bridge green). `cpm-check.sh` was not edited: its rules glob
+lane files — 40 under the manifest, which also counts the paper slot's four — the dcare
+bridge green). `cpm-check.sh` was not edited: its rules glob
 `Cpm/*.lean`, `Audit.lean`, `notes/probes/*.lean`, so `paper/` is outside rules 1–5 and 7
 and enters only rule 6's manifest, which was regenerated through the gate's own pipeline.
 
@@ -797,3 +798,34 @@ section, a conclusion, LaTeX, and whatever rows those sections cite. The bluepri
 ceiling is 11000 words and P1 uses 3891, so the growth is budgeted rather than open. The
 row set is seven and grows only when a section cites something new — a reference with no
 row is a gate failure, not a footnote.
+
+### P2 — the constructions (w312)
+
+A new **§3 "The constructions"** is inserted before Scope, which renumbers Scope to §4 and
+References to §5. §3.1 MatHilb skeleton: the hand-rolled ℚ(i) scalars (`Cpm.C`, with the
+`rat_ring` tactic standing in for the `ring` core lacks), `Cpm.Mat α β = α → β → C`, the
+fifteen stage-1 names rule 5 pins, the two falsifiers (`falsify-scalars.py` independent in
+Python `Fraction`; `falsify-orientation.lean` on literal 0/1/−1 entries because core `Rat`
+is irreducible), and the two scalar lessons — `rat_ring` cannot reorder a sum (the `Int`
+coefficient cast in the SO(3) rung), and the ℤ(i) lane priced and not taken. §3.2 CPM
+Kraus-primary: `IsTP`/`chanApply`, `cpm_comp` + `chan_comp_assoc` + `tp_comp`,
+`kraus_choi_form` one-way with the `J = [[3]]` witness, `chan_dagger_tp_iff_unital`, the
+delicate clause `trace_out_dagger_eq_prepare_unit` with its d=2 narrowing stated as a
+narrowing, the `Bool` anti-fiat channels, and `IsEffect`/`effect_tensor` as Q1's joint
+observable made stateable. §3.3 the Dcare bridge: the standalone require-free file and its
+rule-7 wiring, the imported calculus count, this lane's own count
+(`tower_composite_is_stream`), the meeting (`serialization_meets` + the dephase instance),
+and the no-denotation fence carried verbatim. Word count 3891 → 6615 (ceiling 11000).
+
+The paper gate grew the same way it was falsified. Four required-section strings were
+added — `The constructions`, `MatHilb skeleton`, `Kraus-primary`, `The Dcare bridge` — and
+removing each on a /tmp copy turns the gate RED (MEASURED). Rule 7 now runs BOTH
+directions: a body citation with no References entry fails (mutation: `[Nak00]` beside a
+`[Sel07]` cite → RED), the mirror of the no-row-no-reference rule. Non-citation bracket
+groups are skipped by kind rather than by a list — an attribute or a double-bracket
+construct (`@[irreducible]`, `[[require]]`, `[[3]]`) is code, a numeric list (`[0, 1]`) is
+mathematics, and the label vocabulary is a label — so the paper's own Lean attributes and
+index lists need no maintained exception list. `citations.md` gains the
+`verified (physical-iso ledger: …)` status form its four literature rows already carried,
+and its "used in" columns follow the renumbering. The "36 files" quotes (paper.md abstract and §2.3, and the P1 record
+above) now say 36 lane files / 40 under the manifest.

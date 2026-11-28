@@ -26,7 +26,8 @@ green() { printf '\033[32m%s\033[0m\n' "$*"; }
 
 # --- 1. required sections ------------------------------------------------
 for s in "Abstract" "Introduction" "The lane and its gate" \
-         "Scope and limits" "References"; do
+         "The constructions" "MatHilb skeleton" "Kraus-primary" \
+         "The Dcare bridge" "Scope and limits" "References"; do
   if rg -q "$s" "$PAPER"; then green "PASS section: $s"
   else red "FAIL section missing: $s"; fail=1; fi
 done
@@ -109,8 +110,12 @@ bad=$(rg -n '\.(lean|md|tex|sh):[0-9]+' "$PAPER" || true)
 if [ -n "$bad" ]; then red "FAIL line-number citation(s):"; echo "$bad"; fail=1
 else green "PASS no line-number citations"; fi
 
-# --- 7. citation discipline: every References key has a ledger row and ---
-#     appears in the body at least once outside References.
+# --- 7. citation discipline, BOTH directions ----------------------------
+#     (a) every References key has a citations.md row AND appears in the body
+#         outside References;
+#     (b) every citation key in the body has a References entry — the mirror of
+#         the no-row-no-reference rule, so a key cannot be cited into the paper
+#         without a row and a References line (citations.md:3-5).
 keys=$(awk '/^## .*References/{ref=1} ref && /^- \[/{print}' "$PAPER" \
   | rg -o '\[[A-Za-z][A-Za-z0-9-]*\]' | sort -u)
 if [ -z "$keys" ]; then red "FAIL: no References keys found"; fail=1; fi
@@ -126,6 +131,24 @@ while IFS= read -r k; do
   if rg -qxF "$kk" <<<"$bodykeys"; then green "PASS reference used in body: $k"
   else red "FAIL reference $k never cited in body"; fail=1; fi
 done <<< "$keys"
+
+# --- 7b. the mirror: a body citation with no References entry ------------
+# Three kinds of bracket group are NOT citations and are skipped, each for a
+# reason the paper needs: a Lean attribute or a double-bracket construct
+# (`@[irreducible]`, `[[require]]`, `[[3]]`) is code; a numeric list (`[0, 1]`)
+# is mathematics, and a citation key always starts with a letter; and the
+# paper's own label vocabulary is a label, not a reference.
+bodycites=$(printf '%s\n' "$body" \
+  | rg -o -P '(?<![@\[])\[[A-Za-z0-9 ,&–-]+\]' \
+  | sed 's/^\[//; s/\]$//' | tr ',' '\n' | sed 's/^ *//; s/ *$//' \
+  | rg '^[A-Za-z]' \
+  | rg -v '^(MEASURED|INTERPRETATION|PROJECTION)$' | sort -u)
+refbare=$(printf '%s\n' "$keys" | sed 's/[][]//g')
+while IFS= read -r k; do
+  [ -z "$k" ] && continue
+  if rg -qxF "$k" <<<"$refbare"; then green "PASS body citation has a References entry: $k"
+  else red "FAIL body citation $k has no References entry"; fail=1; fi
+done <<< "$bodycites"
 
 # --- 8. word count -------------------------------------------------------
 wc=$(wc -w < "$PAPER")
