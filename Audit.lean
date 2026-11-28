@@ -425,3 +425,24 @@ above, for rule 5's regex.
 #print axioms grow_chain_colimit_grain
 #print axioms grow_unbounded
 #print axioms kSandwich_comp
+
+/-! ## Cpm/GrowColim.lean — the levelwise colimit of a growing ω-chain (U4) -/
+
+#print axioms growCoconeFactor_nat
+#print axioms growCoconeLeg_stab
+#print axioms growCocone_factors
+#print axioms growCocone_unique
+#print axioms growColimLeg_nat
+#print axioms growColimLeg_self
+#print axioms growColimLeg_tp
+#print axioms growColim_dim
+#print axioms growColim_isLaw
+#print axioms growColim_not_contra
+#print axioms growColim_obj
+#print axioms growRes_zero_col
+#print axioms growStage_isLaw
+#print axioms grow_chain_colimit
+#print axioms stgIdx_stab
+#print axioms stgObj_stab
+#print axioms stgStep_comp
+#print axioms stgStep_tp

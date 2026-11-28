@@ -739,6 +739,73 @@ the off-by-one into the embed's own definition breaks the delta collapse.
 0, ALL 7 RULES PASS (347 theorems audited; every new axiom inside
 `{propext, Quot.sound, Classical.choice}`).
 
+### U4 — the levelwise colimit of a growing chain (`Cpm/GrowColim.lean`, w318)
+
+U3 named the universal property as its residue: over a growing chain the legs are
+embeddings and force nothing, so no cocone structure was built. U4 builds it, and
+the answer is narrower than the brief's wording in a way that is measured rather
+than smoothed.
+
+**The growing chain is not a chain of `Presheaf`s, and that is a theorem.**
+`Cpm/Presheaf.lean`'s `Presheaf` is contravariant (`res n m : obj m → obj n` is a
+channel `obj m → obj n` for `n ≤ m`), so its restriction goes from the big level
+to the small one. A growing family's restriction in that direction is the
+keep-first-coordinates projection, and `growColim_not_contra` proves it is not a
+channel for EVERY `n < m` (U3's `growContra_not_tp` was the `(0,1)` instance).
+So the stages of the growing chain could not even be presheaves: the levelwise
+colimit lives in the COVARIANT home, U3's `GradedChain` (a functor `ω → CPM`).
+"Colimits of ω-chains of presheaves with levelwise-stabilizing restrictions"
+therefore means colimits of `GradedChain`s, and the unit's brief's phrase
+`[ωᵒᵖ, CPM]` is the wrong category for the object it asks about — recorded here,
+not worked around.
+
+**The stabilization lemma is cheap, MEASURED.** Stage `k` is the growing chain
+truncated at `k`: level `n` is `growObj (min n k)`. The lemma is
+`min n (k+1) = min n k` for `k ≥ n` (`stgIdx_stab`), with its space form
+`stgObj_stab : stgObj k n = growObj n`. Every proof in the file is one
+instantiation of U3's `growRes_tp`/`growRes_action` (`sumL_map_ite`,
+`Cpm/Mat.lean:158`) plus `omega` on `min` — no new `Fin` induction, no
+transport, no quotient. The whole file is ~440 lines including the header.
+
+**The colimit and its universal property.** `growColimChain` has level `n` = the
+stabilized finite stage and the embed as its step; `growColim_isLaw` is its
+graded law; `growColim_dim` gives dimension `n+1` at level `n` (no
+infinite-dimensional object per level) and `growColim_obj` proves the space is
+`growObj n`. The level-`n` object is written at its OWN stage (`stgObj n n`) so
+that the colimit's own leg at stage `n` is the identity presentation
+(`growColimLeg_self`) — that, plus the legs being constant from the level on
+(`growCoconeLeg_stab`, stabilization used as a theorem), is what makes the
+mediating arrow of an ARBITRARY cocone exist (`growCocone_factors`) and be
+forced (`growCocone_unique`, stated between two DIFFERENT transformations — the
+w293 F6 lesson).
+
+**What it closes / what stays open.** CLOSES: W3's growing-stream part inside the
+covariant presheaf world — the solution object of a growing stream exists as a
+levelwise colimit with finite levels, with its factoring direction and its
+uniqueness, and with the negative that the contravariant `Presheaf` cannot host
+it. STAYS OPEN, named: Q1's uniqueness AT the ω-limit (this file's uniqueness is
+the colimit's, not the guarded fixpoint's); the denotation bridge (the object
+still denotes nothing); the ind-completion as a CATEGORY (where the union is an
+object); arbitrary-diagram colimits; coequalizers; and a growing chain whose tick
+is a general channel rather than an isometry (U3's dependent `κ` is for that, and
+it is not instantiated here).
+
+**Falsifier** (`notes/probes/falsify-growcolim.lean`, written and committed
+first, 6cf26e4): the constant-presheaf chain does NOT stabilize
+(`probe_const_not_stable`) so the hypothesis is not free; the off-by-one
+truncation `min (n+1) k` fails the law at stage `n`
+(`probe_offbyone_not_stable`); the contravariant read is not TP
+(`probe_contra_not_tp`); and two DIFFERENT level-1 channels agree at level 0 and
+differ at level 1 (`probe_level0_agrees`/`probe_level0_insufficient`), which is
+why uniqueness must use every level. Mutation-tested in /tmp: replacing either
+wrong family with the true one leaves an unsolved goal (`sorryAx`), so neither
+arm is vacuous; mutating the development to `max` instead of `min` makes the
+stabilization lemmas RED, and the off-by-one transition makes the cone RED.
+
+**Gate.** `cd cpm-lean && ulimit -n 16384 && bash scripts/cpm-check.sh` -> exit
+0, ALL 7 RULES PASS (365 theorems audited / 75 choice-free; every new axiom
+inside `{propext, Quot.sound, Classical.choice}`).
+
 ## 12. The paper slot (P1, w310) — LIVE
 
 The slot §3 designed and ledger #1234 held open is now wired: `paper/paper.md` (the
