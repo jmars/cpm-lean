@@ -883,8 +883,31 @@ skips a bracket group by its FIRST word rather than by exact match, so a label w
 an ASCII hyphen is a label and not a spurious citation (w313's nice-to-have: the ASCII-hyphen
 mutation used to fail, now it is green, while a body-only `[Nak00]` still fails). The
 `citations.md` "used in" cells for `CCS` and `CCS-sim` no longer claim §4 (which cites only
-`[PS]`), and the new `GL` row says the neighbour lane is read-only and not pinned here.
+`[PS]`), and the new `GL` row says the neighbour lane is read-only and not pinned here. The
+geometry names in §3.6 ARE backticked — `split_book` and `split_disjoint` in paper.md:360,
+`Geo/Ladder.lean` beside them — and are deliberately unpinned: `sync-check.sh` scans only
+`Cpm.*`, `CpmBridge.*`, `C.*` and `Dcare.*`, so a neighbour lane's declarations are cited,
+never resolved here, and no gate of this lane pretends otherwise.
 
-Word count 6625 → 9669 (ceiling 11000; the P3 budget was ~3.5k and the three subsections
+Word count 6625 → 9672 (ceiling 11000; the P3 budget was ~3.5k and the three subsections
 spend it). `cpm-check.sh` is untouched: its rules glob the Lean sources, so `paper/` enters
 only rule 6's manifest, regenerated through the gate's own pipeline.
+
+### P4 — submission readiness (w316)
+
+**The four literature rows were re-fetched**, as P3's note said they must be: `Sel07`,
+`SV06`, `Bir12` and `AM13` now carry `verified (network: Crossref, 2026-11-27)` with DOIs,
+replacing the `verified (physical-iso ledger: …)` form. Two rows were corrected against the
+fetch: `Bir12`'s title gains its subtitle (*step-indexing in the topos of trees*) in both
+`citations.md` and the paper's References, and `AM13` gains its pages (197–208). `Sel07`
+(ENTCS 170, 139–163) and `SV06` (MSCS 16(3), 527–552) matched the transcribed metadata
+exactly.
+
+**The `§3.6` pointers were disambiguated.** P3 gave this paper a §3.6 of its own, which
+turned seven bare `§3.6` references to the *sibling* paper's section into pointers that
+would land on the `sl2` rung. They now read `§3.6 of [PS]`; the two that were already
+unambiguous ("the sibling paper's §3.6", and "In *Conservation as Grammar* [PS], §3.6")
+were left alone.
+
+**A `Reproducibility` note in §2.2** states the whole gate as one command line and that it
+runs offline (no `[[require]]`, empty package list). Word count 9672 → 9760 (ceiling 11000).
