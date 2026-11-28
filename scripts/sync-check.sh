@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# sync-check.sh — every theorem name the cpm-lean paper cites must exist.
+#
+# Modeled on physical-iso/scripts/sync-check.sh, with the lanes swapped: the paper
+# cites THIS lane's declarations (`Cpm.*`, `CpmBridge.*`) and the calculus's
+# (`Dcare.*`). The gate that matters is the first: a [MEASURED] label whose voucher
+# does not resolve in the tree is a false claim, and a paper is the one place nobody
+# re-runs the proof.
+#
+#   * `Cpm.<name>` / `CpmBridge.<name>` — must be a top-level
+#     theorem/def/class/structure/inductive/abbrev in Cpm/*.lean or Bridge.lean.
+#     Namespaced cites (`Cpm.SO3.sl2_irred`) are normalized to their LAST component
+#     before matching, which is the physical-iso convention.
+#   * `Dcare.<name>` — must be a top-level declaration anywhere under the calculus
+#     (`dcare/lean`), the whole tree, because the bridge cites
+#     `Dcare.Serialization.chain_tick_buys_one` from Dcare/Phase.lean. A cite that
+#     names a MODULE rather than a declaration (`Dcare.Stream`, `Dcare.Phase`, the
+#     bridge's imports) passes when `Dcare/<Name>.lean` exists, and is reported as a
+#     module so it cannot be mistaken for a theorem.
+#
+# Only BACKTICKED spans are scanned: prose may mention a file (`Cpm/Mat.lean`), and a
+# file is not a declaration. Exit 0 = ALL GREEN.
+set -u
+HERE="$(cd "$(dirname "$0")" && pwd)"
+LANE="$(cd "$HERE/.." && pwd)"
+PAPER="${1:-$LANE/paper/paper.md}"
+# The calculus beside this lane (the worktree's own copy, which gate rule 6
+# re-verifies read-only); the absolute path is the fallback for a paper run from
+# outside a worktree.
+LEAN="$LANE/../dcare/lean"
+[ -d "$LEAN" ] || LEAN="/workspace/dcare/lean"
+fail=0
+red()   { printf '\033[31m%s\033[0m\n' "$*"; }
+green() { printf '\033[32m%s\033[0m\n' "$*"; }
+
+[ -f "$PAPER" ] || { red "FAIL: no paper at $PAPER"; exit 1; }
+[ -d "$LANE/Cpm" ] || { red "FAIL: no lane sources at $LANE/Cpm"; exit 1; }
+[ -d "$LEAN" ] || { red "FAIL: no calculus at $LEAN"; exit 1; }
+
+ticks=$(rg -o '`[^`]+`' "$PAPER" || true)
+
+# --- 1. this lane's names ------------------------------------------------
+names=$(printf '%s\n' "$ticks" \
+  | rg -o 'Cpm(Bridge)?\.[A-Za-z0-9_.]*[A-Za-z0-9_]' | sort -u)
+if [ -z "$names" ]; then
+  red "FAIL: the paper cites no Cpm.* / CpmBridge.* declaration"; exit 1
+fi
+if ! printf '%s\n' "$names" | rg -q '^CpmBridge[.]'; then
+  red "FAIL: the paper cites no CpmBridge.* name — the Dcare bridge of §2.4 must be vouched for"; fail=1
+fi
+n=0
+while IFS= read -r full; do
+  [ -z "$full" ] && continue
+  nm="${full##*.}"
+  if rg -q "^(theorem|def|class|structure|inductive|abbrev) $nm\b" \
+       "$LANE/Cpm"/*.lean "$LANE/Bridge.lean"; then
+    green "PASS $full"
+  else
+    red "FAIL $full — no such declaration in $LANE/Cpm/*.lean or Bridge.lean"; fail=1
+  fi
+  n=$((n + 1))
+done <<< "$names"
+
+# --- 2. the calculus's names (the bridge's citations) --------------------
+dnames=$(printf '%s\n' "$ticks" \
+  | rg -o 'Dcare\.[A-Za-z0-9_.]*[A-Za-z0-9_]' | sort -u)
+if [ -z "$dnames" ]; then
+  red "FAIL: the paper cites no Dcare.* declaration (the bridge must cite one)"; exit 1
+fi
+m=0
+while IFS= read -r full; do
+  [ -z "$full" ] && continue
+  nm="${full##*.}"
+  if rg -q "^(theorem|def|class|structure|inductive|abbrev) $nm\b" \
+       "$LEAN" -g '*.lean'; then
+    green "PASS $full"
+  elif [ -f "$LEAN/Dcare/$nm.lean" ]; then
+    green "PASS $full (module, not a declaration)"
+  else
+    red "FAIL $full — no such declaration or module under $LEAN"; fail=1
+  fi
+  m=$((m + 1))
+done <<< "$dnames"
+
+echo "----------------------------------------"
+echo "sync-check: $n lane name(s) and $m calculus name(s) pinned to the tree"
+[ "$fail" -eq 0 ] && green "SYNC-CHECK: ALL GREEN" || red "SYNC-CHECK: FAILURES ABOVE"
+exit $fail

@@ -128,9 +128,8 @@ cpm-lean/
   scripts/cpm-check.sh     the lane gate (one command), modeled on
                            dcare/scripts/lean-check.sh AND geometry-lean/scripts/geo-check.sh
   scripts/cpm-lean.manifest  content manifest of cpm-lean/ itself (see §4.6)
-  paper/                   THE PAPER SLOT — designed, not written (ledger #1234):
-                           paper.md / citations.md / gates added here later WITHOUT
-                           restructuring the lane; nothing in this unit creates it.
+  paper/                   THE PAPER SLOT — LIVE since P1 (§12): paper.md,
+                           citations.md, and its two gates in scripts/
 ```
 
 File-level pattern follows dcare (lake build + `lake env lean Audit.lean`), NOT
@@ -739,3 +738,62 @@ the off-by-one into the embed's own definition breaks the delta collapse.
 **Gate.** `cd cpm-lean && ulimit -n 16384 && bash scripts/cpm-check.sh` -> exit
 0, ALL 7 RULES PASS (347 theorems audited; every new axiom inside
 `{propext, Quot.sound, Classical.choice}`).
+
+## 12. The paper slot (P1, w310) — LIVE
+
+The slot §3 designed and ledger #1234 held open is now wired: `paper/paper.md` (the
+opening — abstract, §1 introduction, §2 the lane and its gate, §3 scope and limits,
+§4 references; 3886 words), `paper/citations.md` (seven rows, no-row-no-reference),
+and two gates modeled line-by-line on physical-iso's:
+
+- `scripts/paper-check.sh` — required sections; the fences as LITERAL strings (`rg -qF`,
+  so a rewrite of the punctuation cannot slip past the fence it enforces); the label
+  legend plus >=3 label markers in each of §1–§3; eleven forbidden register overclaims;
+  the superseded `choi_psd_iff_kraus` name banned outright; no line-number citations;
+  citation discipline (every References key has a `citations.md` row AND appears in the
+  body); word budget 800–11000.
+- `scripts/sync-check.sh` — every backticked `Cpm.*` / `CpmBridge.*` name must be a
+  top-level declaration in `Cpm/*.lean` + `Bridge.lean` (namespaced cites normalized to
+  the last component, the physical-iso convention); every `Dcare.*` name a declaration
+  anywhere under `dcare/lean` — or a MODULE when `Dcare/<Name>.lean` exists, which is how
+  the bridge's own imports (`Dcare.Stream`, `Dcare.Phase`) pass without pretending to be
+  theorems. At least one `CpmBridge.*` cite is required, so the bridge paragraph cannot
+  lose its voucher.
+
+**Why the fences are literal strings.** A paper is the one artifact nobody re-runs. The
+gate's job is to make the dishonest edit the failing one: "No denotation is proved",
+"ℚ(i), not ℂ", "There are no products in CPM", "No universal property is claimed at the
+graded grain", "SO(3) is not built", "The bridge is a count-level comparison", "A named
+gap is the result", "There is no mathlib", "347 theorems audited", "one channel per tick"
+— each is a required substring, so paraphrasing a fence away fails the gate instead of
+passing review. The forbidden patterns are chosen so that no fence trips them: `is
+cartesian closed` is forbidden while the wall-1 fence says "is **not** cartesian closed",
+and `SO(3) is built` while the fence says "SO(3) is **not** built".
+
+**Falsified, not assumed** (each mutation run on a /tmp copy, MEASURED this unit):
+appending "and the category is cartesian closed" fails paper-check on the forbidden
+pattern; replacing "No denotation is proved" fails on the missing fence; a References key
+with no `citations.md` row fails; a `.lean:304` citation fails; a fabricated
+`Cpm.trace_out_dagger_eq_prepare_unitX` fails sync-check; a fabricated
+`Dcare.Serialization.chain_tick_buys_two` fails sync-check; dropping every `CpmBridge.`
+cite fails the bridge-vouched rule. Shipped green, red when mutated.
+
+**Gate** (one line, all three must exit 0):
+
+```
+cd cpm-lean && bash scripts/paper-check.sh && bash scripts/sync-check.sh \
+  && ulimit -n 16384 && bash scripts/cpm-check.sh
+```
+
+-> PAPER-CHECK ALL GREEN; SYNC-CHECK ALL GREEN (31 lane names + 3 calculus names pinned
+to declarations); cpm-check ALL 7 RULES PASS (347 theorems audited, 72 choice-free, 36
+files, the dcare bridge green). `cpm-check.sh` was not edited: its rules glob
+`Cpm/*.lean`, `Audit.lean`, `notes/probes/*.lean`, so `paper/` is outside rules 1–5 and 7
+and enters only rule 6's manifest, which was regenerated through the gate's own pipeline.
+
+**What P1 does not write** (later units, each with both paper gates green): the per-stage
+sections (the theorem tables and the falsifier probes of §6 stages 1–4), the compiled-walls
+section, a conclusion, LaTeX, and whatever rows those sections cite. The blueprint's
+ceiling is 11000 words and P1 uses 3886, so the growth is budgeted rather than open. The
+row set is seven and grows only when a section cites something new — a reference with no
+row is a gate failure, not a footnote.
