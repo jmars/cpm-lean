@@ -17,6 +17,10 @@
 -/
 import Cpm.Choi
 
+-- `IsUnital` lives in namespace `Cpm` (it would otherwise clash at the root
+-- with mathlib's `IsUnital`); this file's five uses read it unqualified.
+open Cpm
+
 /-! ## The channel dagger -/
 
 /-- The adjoint channel's Kraus list: dagger each map. -/

@@ -145,7 +145,7 @@ import Cpm
 #print axioms conjMat_matId
 #print axioms partial_trace
 #print axioms trace_preserving_iff
-#print axioms neg_add_cancel
+#print axioms C.neg_add_cancel
 #print axioms sub_mul_sub
 #print axioms matId_kron_apply
 #print axioms msub_matId_kron

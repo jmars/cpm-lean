@@ -109,9 +109,13 @@ def madd {α β : Type} (A D : Mat α β) : Mat α β := fun a b => C.add (A a b
 /-- Pointwise difference of matrices. -/
 def msub {α β : Type} (A D : Mat α β) : Mat α β := fun a b => C.sub (A a b) (D a b)
 
+namespace C
+
 /-- `-z + z = 0` (core `C` states only `z + -z = 0`). -/
 theorem neg_add_cancel (z : C) : C.add (C.neg z) z = C.zero := by
   rw [C.add_comm, C.add_neg_cancel]
+
+end C
 
 /-- The scalar identity behind the tensor-of-effects complement:
 `d₁d₂ - xy = (d₁-x)d₂ + x(d₂-y)`. -/
@@ -122,7 +126,7 @@ theorem sub_mul_sub (d₁ d₂ x y : C) :
     C.neg_mul, C.mul_neg]
   rw [← C.add_assoc (C.add (C.mul d₁ d₂) (C.neg (C.mul x d₂))) (C.mul x d₂)
     (C.neg (C.mul x y))]
-  rw [C.add_assoc (C.mul d₁ d₂) (C.neg (C.mul x d₂)) (C.mul x d₂), neg_add_cancel, C.add_zero]
+  rw [C.add_assoc (C.mul d₁ d₂) (C.neg (C.mul x d₂)) (C.mul x d₂), C.neg_add_cancel, C.add_zero]
 
 /-- The identity matrix on a product index is the tensor of the two identities,
 entrywise — what makes the complement identity below pointwise. -/

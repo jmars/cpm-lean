@@ -152,12 +152,16 @@ def IsTP {κ α β : Type} (βs : List β) (κs : List κ) (K : κ → Mat β α
     [DecidableEq α] : Prop :=
   tpSum βs κs K = matId α
 
+namespace Cpm
+
 /-- Unitality: the same condition read on the target (`Σᵢ Kᵢ Kᵢ† = I`). A TP
 map need not be unital and vice versa — that asymmetry IS wall 2's delicate
 clause (`trace_out_dagger_eq_prepare_unit` below). -/
 def IsUnital {κ α β : Type} (αs : List α) (κs : List κ) (K : κ → Mat β α)
     [DecidableEq β] : Prop :=
   msuml (κs.map (fun i => mcomp αs (K i) (dagger (K i)))) = matId β
+
+end Cpm
 
 /-! ## The sandwich identity: `tpSum` is `Σᵢ Kᵢ† I Kᵢ`
 
