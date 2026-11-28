@@ -11,6 +11,12 @@
 #     theorem/def/class/structure/inductive/abbrev in Cpm/*.lean or Bridge.lean.
 #     Namespaced cites (`Cpm.SO3.sl2_irred`) are normalized to their LAST component
 #     before matching, which is the physical-iso convention.
+#   * `C.<name>` — the scalars' own namespace (`Cpm/C.lean` is not in namespace
+#     `Cpm`, so `C.IsNonneg` is neither a `Cpm.` nor a top-level name). Same
+#     last-component normalization. WIDENED at P3: the paper's §3 intro promises
+#     that every backticked lane name resolves, and before this the `C.*` names
+#     were pinned by nothing — mutating `C.IsNonneg` to `C.IsNonnegg` left both
+#     gates green (the w313 review's should-fix, MEASURED).
 #   * `Dcare.<name>` — must be a top-level declaration anywhere under the calculus
 #     (`dcare/lean`), the whole tree, because the bridge cites
 #     `Dcare.Serialization.chain_tick_buys_one` from Dcare/Phase.lean. A cite that
@@ -19,7 +25,9 @@
 #     module so it cannot be mistaken for a theorem.
 #
 # Only BACKTICKED spans are scanned: prose may mention a file (`Cpm/Mat.lean`), and a
-# file is not a declaration. Exit 0 = ALL GREEN.
+# file is not a declaration. A span containing `/` is a PATH and is dropped before the
+# name scan, so `Cpm/C.lean` cannot be read as the name `C.lean`.
+# Exit 0 = ALL GREEN.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 LANE="$(cd "$HERE/.." && pwd)"
@@ -37,13 +45,13 @@ green() { printf '\033[32m%s\033[0m\n' "$*"; }
 [ -d "$LANE/Cpm" ] || { red "FAIL: no lane sources at $LANE/Cpm"; exit 1; }
 [ -d "$LEAN" ] || { red "FAIL: no calculus at $LEAN"; exit 1; }
 
-ticks=$(rg -o '`[^`]+`' "$PAPER" || true)
+ticks=$(rg -o '`[^`]+`' "$PAPER" | rg -v '/' || true)
 
 # --- 1. this lane's names ------------------------------------------------
 names=$(printf '%s\n' "$ticks" \
-  | rg -o 'Cpm(Bridge)?\.[A-Za-z0-9_.]*[A-Za-z0-9_]' | sort -u)
+  | rg -o 'Cpm(Bridge)?\.[A-Za-z0-9_.]*[A-Za-z0-9_]|C\.[A-Za-z0-9_.]*[A-Za-z0-9_]' | sort -u)
 if [ -z "$names" ]; then
-  red "FAIL: the paper cites no Cpm.* / CpmBridge.* declaration"; exit 1
+  red "FAIL: the paper cites no Cpm.* / CpmBridge.* / C.* declaration"; exit 1
 fi
 if ! printf '%s\n' "$names" | rg -q '^CpmBridge[.]'; then
   red "FAIL: the paper cites no CpmBridge.* name — the Dcare bridge of §2.4 must be vouched for"; fail=1

@@ -815,7 +815,7 @@ narrowing, the `Bool` anti-fiat channels, and `IsEffect`/`effect_tensor` as Q1's
 observable made stateable. §3.3 the Dcare bridge: the standalone require-free file and its
 rule-7 wiring, the imported calculus count, this lane's own count
 (`tower_composite_is_stream`), the meeting (`serialization_meets` + the dephase instance),
-and the no-denotation fence carried verbatim. Word count 3891 → 6615 (ceiling 11000).
+and the no-denotation fence carried verbatim. Word count 3891 → 6625 (ceiling 11000).
 
 The paper gate grew the same way it was falsified. Four required-section strings were
 added — `The constructions`, `MatHilb skeleton`, `Kraus-primary`, `The Dcare bridge` — and
@@ -829,3 +829,62 @@ index lists need no maintained exception list. `citations.md` gains the
 `verified (physical-iso ledger: …)` status form its four literature rows already carried,
 and its "used in" columns follow the renumbering. The "36 files" quotes (paper.md abstract and §2.3, and the P1 record
 above) now say 36 lane files / 40 under the manifest.
+
+### P3 — the remaining constructions (w314)
+
+**§3.4, §3.5, §3.6** are appended to "The constructions", and the §3 intro is rewritten
+because it had become false: it said the presheaf tower, the shift and the guarded fixpoint
+"appear in this paper at headline grain (§2.3's table) and at fence grain (§4)", with "their
+per-stage tables … a later unit". They now have their own subsections, so the intro counts
+five constructions and a bridge and says where the neighbour lanes' names are *not* pinned.
+Scope stays §4 and References §5; nothing is renumbered.
+
+§3.4 (stages 3–4): ω with proofs-as-morphisms and why the restriction maps carry no proof
+argument; `Presheaf`/`IsPresheaf`/`ChanEq`; `shiftP`/`shiftNT`/`shift_functor`/
+`shift_naturality`; **the wall-2 pair** (`dagger_shift_commutes` is `rfl` and says so;
+`guarded_dagger_contravariant` is the transposed square, the forward one not a statement)
+and its concrete four-way form `wall2_tower`; **the tick's ℚ(i) refutation** (the normalised
+Hadamard needs `1/√2 ∉ ℚ(i)`, the unnormalised one is not a channel, and the restriction
+family is functorial iff the tick is idempotent — so the tick is the dephasing channel);
+the compiled tower (`towerP`, `towerNT`); the fixpoint (`Chain`, `chainRes`,
+`omega_chain_colimit`, `colim_unique`, `guardStep`, `stream`, `guarded_fixpoint_unique`,
+`serialization_semantic`, and the dephase anti-fiat chain); the three honest narrowings
+(constant-in-`n` chain, no general colimit machinery, the pathologies refuted in the
+falsifier rather than the file).
+
+§3.5: U1's factoring direction (`Cocone`, `cocone_gap`, `cocone_factors`, `cocone_unique`,
+`omega_chain_colimit_up`) with the leg-forced caveat carried; U2 (`blockOps`/`blockOps_tp`,
+`injLOps`/`injROps`, `copairOps` over the disjoint-union index, `proj_not_tp`, and
+`cpm_coproducts_not_products` as the pair); U3 (`GradedPresheaf` statement-level, the
+covariant `GradedChain` mirror, `growContra_not_tp`, `grow_chain_colimit_grain`, the
+unbounded growth) with no universal property claimed at the graded grain and the
+named-not-built list pointing at §4.
+
+§3.6: `sl2(ℚ(i))` as three matrices with their commutators, `SymL l` of dimension `2l+1`,
+the coefficient action and `sl2_rep_comm_*`; `sl2_irred` for every `l` with the proof shape
+written out (distinct `H`-weights, the kill step's Lagrange kernel, `|c|² ∈ ℚ`, the
+truncation instead of a re-indexed sum); `sl2_irred_7`/`so2_lines_7` kept named; the
+falsifier pair `so2_lines`/`so2_line_not_sl2`; why the coefficients are `Int`; the
+finite-door contrast at ℓ = 3 cited from `geometry-lean` (Phase Y, Phase Z-b, the
+`split_book`/`split_disjoint` split 7 = 3′ + 4) through a new `[GL]` ledger row — cited,
+never imported; and the fence "irreducible under `sl2(ℚ(i))`, the Lie algebra of SO(3)"
+with that link labelled [INTERPRETATION].
+
+**The gates grew, and each growth was falsified before it was trusted** (mutations on /tmp
+copies, MEASURED). `sync-check.sh` now pins `C.*` as well as `Cpm.*`/`CpmBridge.*`/
+`Dcare.*` — the w313 review's should-fix, because §3's intro promised every backticked lane
+name resolves while `C.IsNonneg`/`C.conj_conj`/`C.conj_mul` were pinned by nothing:
+`C.IsNonneg` → `C.IsNonnegg` now gives exit 1 ("no such declaration"), and the same copy
+was ALL GREEN before the widening. A backticked span containing `/` is dropped before the
+name scan, so the path `Cpm/C.lean` cannot be misread as the name `C.lean` (mutation:
+inserting it leaves the gate green). `paper-check.sh` rule 1 gained the three new
+subsection strings — deleting any one gives exit 1 "FAIL section missing" — and rule 7b now
+skips a bracket group by its FIRST word rather than by exact match, so a label written with
+an ASCII hyphen is a label and not a spurious citation (w313's nice-to-have: the ASCII-hyphen
+mutation used to fail, now it is green, while a body-only `[Nak00]` still fails). The
+`citations.md` "used in" cells for `CCS` and `CCS-sim` no longer claim §4 (which cites only
+`[PS]`), and the new `GL` row says the neighbour lane is read-only and not pinned here.
+
+Word count 6625 → 9669 (ceiling 11000; the P3 budget was ~3.5k and the three subsections
+spend it). `cpm-check.sh` is untouched: its rules glob the Lean sources, so `paper/` enters
+only rule 6's manifest, regenerated through the gate's own pipeline.

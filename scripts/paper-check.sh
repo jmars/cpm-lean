@@ -27,7 +27,9 @@ green() { printf '\033[32m%s\033[0m\n' "$*"; }
 # --- 1. required sections ------------------------------------------------
 for s in "Abstract" "Introduction" "The lane and its gate" \
          "The constructions" "MatHilb skeleton" "Kraus-primary" \
-         "The Dcare bridge" "Scope and limits" "References"; do
+         "The Dcare bridge" "The presheaf, the shift, and the guarded fixpoint" \
+         "Colimits: the universal property" "The sl2 rung" \
+         "Scope and limits" "References"; do
   if rg -q "$s" "$PAPER"; then green "PASS section: $s"
   else red "FAIL section missing: $s"; fail=1; fi
 done
@@ -137,12 +139,15 @@ done <<< "$keys"
 # reason the paper needs: a Lean attribute or a double-bracket construct
 # (`@[irreducible]`, `[[require]]`, `[[3]]`) is code; a numeric list (`[0, 1]`)
 # is mathematics, and a citation key always starts with a letter; and the
-# paper's own label vocabulary is a label, not a reference.
+# paper's own label vocabulary is a label, not a reference — matched by its FIRST
+# word, so a label bracket whose separator is an ASCII hyphen rather than an em
+# dash stays a label instead of becoming a spurious citation (w313's nice-to-have,
+# MEASURED: `[MEASURED - x]` used to fail this rule).
 bodycites=$(printf '%s\n' "$body" \
   | rg -o -P '(?<![@\[])\[[A-Za-z0-9 ,&–-]+\]' \
   | sed 's/^\[//; s/\]$//' | tr ',' '\n' | sed 's/^ *//; s/ *$//' \
   | rg '^[A-Za-z]' \
-  | rg -v '^(MEASURED|INTERPRETATION|PROJECTION)$' | sort -u)
+  | rg -v '^(MEASURED|INTERPRETATION|PROJECTION)([^A-Za-z]|$)' | sort -u)
 refbare=$(printf '%s\n' "$keys" | sed 's/[][]//g')
 while IFS= read -r k; do
   [ -z "$k" ] && continue
