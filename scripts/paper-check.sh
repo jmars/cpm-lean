@@ -29,7 +29,7 @@ for s in "Abstract" "Introduction" "The lane and its gate" \
          "The constructions" "MatHilb skeleton" "Kraus-primary" \
          "The Dcare bridge" "The presheaf, the shift, and the guarded fixpoint" \
          "Colimits: the universal property" "The sl2 rung" \
-         "Scope and limits" "References"; do
+         "Scope and limits" "The experiments that would settle the rest" "References"; do
   if rg -q "$s" "$PAPER"; then green "PASS section: $s"
   else red "FAIL section missing: $s"; fail=1; fi
 done
@@ -42,10 +42,11 @@ for s in "The bridge is a count-level comparison" \
          "SO(3) is not built" \
          "ℚ(i), not ℂ" \
          "There are no products in CPM" \
-         "No universal property is claimed at the graded grain" \
+         "The growing chain's universal property is claimed in a covariant home" \
+         "No experiment can settle the denotation" \
          "A named gap is the result" \
          "There is no mathlib" \
-         "347 theorems audited" \
+         "365 theorems audited" \
          "one channel per tick"; do
   if rg -qF "$s" "$PAPER"; then green "PASS scope sentence: '$s'"
   else red "FAIL scope sentence missing: '$s'"; fail=1; fi

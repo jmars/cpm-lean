@@ -17,14 +17,21 @@ of (vocabulary copied from `physical-iso/citations.md`):
 - `needs-human` — best offline knowledge; verify before submission;
 - `program-artifact` — an artifact of this research program, titled from the tree.
 
-This lane's rows are deliberately few. Eight rows carry the whole paper: three sibling
+This lane's rows are deliberately few. Eleven rows carry the whole paper: four sibling
 program artifacts (the paper whose §3.6 is the target, the calculus whose serialization
-theorem the bridge cites, and the executable companion), one read-only neighbour lane
-cited for its finite-door contrast at ℓ = 3, and the four literature anchors the target's
-own statement names. The row set grows only when a later section cites something new —
-a reference with no row is a gate failure, not a footnote.
+theorem the bridge cites, the executable companion, and the read-only neighbour lane cited
+for its finite-door contrast at ℓ = 3) and the seven literature anchors — the four the
+target's own statement names, and the three the experiments section of §5 anchors its
+protocols to. The row set grows only when a later section cites something new — a reference
+with no row is a gate failure, not a footnote.
 
-**Verification note, this unit.** `PS`, `CCS` and `GL` are in-tree artifacts, read
+**Verification note, P5.** The three rows `CN97`, `BDP15` and `CDP09` were added by the P5
+unit for §5's experiments, and each was fetched from Crossref on 2026-11-28
+(`api.crossref.org`, bibliographic query, `select` fields as written) — the DOI, container,
+volume, pages and issue date below are the fetch's, not memory's. `CDP09`'s locator is an
+article number (`022339`), which is how Crossref carries it; no page range is claimed.
+
+**Verification note, P4.** `PS`, `CCS` and `GL` are in-tree artifacts, read
 directly (`GL` read-only: its gate is geometry-lean's, not this lane's, and no declaration
 of it is pinned by this lane's sync-check). `Sel07`, `SV06`, `Bir12` and `AM13` were
 re-fetched on 2026-11-27 against Crossref (`api.crossref.org`, by DOI where one was known
@@ -44,6 +51,9 @@ claims the rows carry are this paper's readings of the works, not quotations.
 | SV06 | §1 | The quantum λ-calculus's denotational program and the higher-order obstruction it left open: CPM(FdHilb) is not cartesian closed — the reading of wall 1 that this paper keeps as a fence rather than a result | Selinger, P., & Valiron, B. (2006). *A lambda calculus for quantum computation with classical control.* Mathematical Structures in Computer Science 16(3), 527–552. doi:10.1017/S0960129506005238 | verified (network: Crossref, 2026-11-27) |
 | Bir12 | abstract, §1 | Synthetic guarded domain theory: the later modality's topos-of-trees semantics, and the ω-limit structure a guarded fixpoint needs — the ingredient the presheaf category supplies here | Birkedal, L., Møgelberg, K. E., Schwinghammer, J., & Støvring, K. (2012). *First steps in synthetic guarded domain theory: step-indexing in the topos of trees.* Logical Methods in Computer Science 8(4). doi:10.2168/LMCS-8(4:1)2012 | verified (network: Crossref, 2026-11-27) |
 | AM13 | abstract, §1 | Guarded recursion as productive coprogramming: the guarded fixpoint as the unique productive solution — the theorem shape `guarded_fixpoint_unique` states in this lane's category | Atkey, R., & McBride, C. (2013). *Productive coprogramming with guarded recursion.* Proc. ICFP 2013, pp. 197–208. doi:10.1145/2500365.2500597 | verified (network: Crossref, 2026-11-27) |
+| CN97 | §5 | Quantum process tomography at the period boundaries: the reconstruction the stroboscopic one-map-per-period test of E1 rests on | Chuang, I. L., & Nielsen, M. A. (1997). *Prescription for experimental determination of the dynamics of a quantum black box.* Journal of Modern Optics 44, 2455–2467. doi:10.1080/09500349708231894 | verified (network: Crossref, 2026-11-28) |
+| BDP15 | §5 | Stroboscopic (Floquet) description of a periodically driven system as exactly one map per period — the picture E1's protocol is written in | Bukov, M., D'Alessio, L., & Polkovnikov, A. (2015). *Universal high-frequency behavior of periodically driven systems: from dynamical stabilization to Floquet engineering.* Advances in Physics 64, 139–226. doi:10.1080/00018732.2015.1055918 | verified (network: Crossref, 2026-11-28) |
+| CDP09 | §5 | The quantum-network setting, where an effect spanning several ticks is an effect on a tensor product rather than a product of single-tick effects — the observable E2 asks for | Chiribella, G., D'Ariano, G. M., & Perinotti, P. (2009). *Theoretical framework for quantum networks.* Physical Review A 80, 022339. doi:10.1103/PhysRevA.80.022339 | verified (network: Crossref, 2026-11-28) |
 
 ## Keys deliberately absent
 

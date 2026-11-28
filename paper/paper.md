@@ -1,4 +1,4 @@
-# A runnable CPM(FdHilb) in pure-core Lean: presheaves, the shift, and the guarded fixpoint
+# Quantum guarded domain theory, mechanized as far as proofs go: a runnable CPM(FdHilb) presheaf semantics and the experiments that would settle the rest
 
 *derivation-of-care research program — cpm-lean artifact*
 
@@ -7,18 +7,25 @@
 $\mathbf{CPM}(\mathbf{FdHilb})$, the shift functor $\triangleright$ as the later modality,
 the guarded fixpoint as the unique productive solution [AM13, Bir12], and the calculus's
 serialization theorem `Dcare.Serialization.chain_tick_buys_one` becoming a semantic
-statement. This paper reports a runnable finite-grain instance of those ingredients,
-mechanized in Lean v4.35.0 with no dependencies at all: a CPM(FdHilb) over ℚ(i) built from
-core `Rat`, presheaves on ω with channel-valued restrictions, the shift as a functor, and
-the guarded fixpoint as an ω-chain colimit *in the presheaf category* — 347 audited
-theorems, 72 of them choice-free, across 36 lane files (40 under the gate's manifest, which
-also counts this paper's four), behind one gate that refuses `sorry`,
-refuses dependencies, audits every axiom and re-verifies the tree it reads. The three walls
-§3.6 of [PS] prices are not dissolved. Wall 1 is untouched and fenced. Wall 2 is compiled as a
-theorem pair: the forward guardedness square of a daggered family is not well-typed, and the
-transposed one is — a variance, not an oversight. Wall 3's solvability is a theorem in the
-presheaf category and explicitly not in CPM. The claim is the construction's existence and
-its audit trail, not a denotation for the sigil.
+statement. This paper mechanizes the ingredients **as far as proofs go**, and says in the same
+voice where they stop and what would settle the rest. The mechanized half is a runnable finite-grain instance in Lean
+v4.35.0 with no dependencies at all: a CPM(FdHilb) over ℚ(i) built from core `Rat`,
+presheaves on ω with channel-valued restrictions, the shift as a functor, the guarded
+fixpoint as an ω-chain colimit *in the presheaf category*, finite coproducts with products
+refuted, the levelwise colimit of a growing chain with its universal property, and the
+`sl2` rung for every ℓ — 365 audited theorems, 75 of them choice-free, across 38 lane files
+(42 under the gate's manifest, which also counts this paper's four), behind one gate that
+refuses `sorry`, refuses dependencies, audits every axiom and re-verifies the tree it
+reads. The three walls §3.6 of [PS] prices are not dissolved. Wall 1 is untouched and
+fenced. Wall 2 is compiled as a theorem pair: the forward guardedness square of a daggered
+family is not well-typed, and the transposed one is — a variance, not an oversight. Wall 3's
+solvability is a theorem in the presheaf category and explicitly not in CPM. The other half
+is the boundary, drawn where the proofs put it: Q1's uniqueness at the ω-limit is posed and
+unanswered, the denotation bridge compares counts and nothing more, the ind-completion is
+not a category here, and no cartesian closed structure exists at all. Those are fences, not
+failures, and §5 states the physical experiments that would speak to the empirical reading
+of the open claims — and the ones no experiment can reach. The claim is the construction's
+existence and its audit trail, never a denotation for the sigil.
 
 **Keywords:** completely positive maps; dagger compact categories; presheaves; guarded
 recursion; quantum guarded domain theory; mechanized mathematics; Lean 4.
@@ -139,19 +146,29 @@ not a channel, which is how the lane knows CPM has coproducts and no products. A
 is the result — [MEASURED] in both cases, and the reason this paper can say what it does not
 have.
 
-### 1.4 What this paper does and does not claim
+### 1.4 What this paper claims, what proofs cannot reach, and what would settle it
 
-It claims: the target's ingredients exist in one runnable, audited tree at finite grain,
-with the wall-2 obstruction compiled as a theorem pair and the wall-3 construction located
-in the presheaf category rather than in CPM [MEASURED throughout §2.3's table].
+It claims: the target's ingredients exist in one runnable, audited tree at finite grain —
+the scalars, the channels, the presheaf tower, the shift, the guarded fixpoint, the
+colimits at the fixed and at the growing grain, and the `sl2` rung — with the wall-2
+obstruction compiled as a theorem pair and the wall-3 constructions located in the
+presheaf and graded-chain categories rather than in CPM [MEASURED throughout §2.3's table].
 
-It does not claim: that a denotation exists for the calculus's sigil (it does not —
-§2.4's bridge compares counts); that the higher-order wall is addressed (it is not);
-that the continuous symmetry group is constructed (it is not — the lane has the Lie algebra
-$\mathfrak{sl}_2(\mathbb{Q}(i))$ and says so); that the lane's target category is ℂ-valued
-(it is ℚ(i)-valued, and the difference is a theorem, not a footnote); that the graded grain
-has a universal property (it does not); or that any of this is physics. §4 collects these
-as fences, each with the name that carries it.
+It does not claim, and the fences of §4 carry each one: that a denotation exists for the
+calculus's sigil (it does not — §2.4's bridge compares counts); that Q1's uniqueness holds
+at the ω-limit (the question is posed in-tree and unanswered); that the ind-completion
+exists as a category (the growing union is not an object); that the higher-order wall is
+addressed (it is not); that the continuous symmetry group is constructed (it is not — the
+lane has the Lie algebra $\mathfrak{sl}_2(\mathbb{Q}(i))$ and says so); that the target
+category is ℂ-valued (it is ℚ(i)-valued, and the difference is a theorem, not a footnote);
+or that any of this is physics.
+
+The frame's third clause is §5's. Three of the open claims have an empirical reading — one
+channel per tick, a joint observable on a tensor-product stream, an emission count that is
+never zero and never two — and §5 states the discrete-time open-quantum-system experiments
+that would speak to them, written as [PROJECTION]s and not as predictions. The denotation
+bridge is not one of them: no experiment can settle the denotation, because the bridge is
+a mathematical identification and not a statement about a process.
 
 ## 2. The lane and its gate
 
@@ -222,8 +239,8 @@ without a network.
 
 ### 2.3 Running totals, and one pricing lesson
 
-The lane as it stands: **347 theorems audited, 72 of them choice-free, across 36 lane
-files — 40 under the manifest, which also counts the paper slot's four — zero dependencies,
+The lane as it stands: **365 theorems audited, 75 of them choice-free, across 38 lane
+files — 42 under the manifest, which also counts the paper slot's four — zero dependencies,
 ALL 7 RULES PASS** [MEASURED — the gate's own output]. Nine of those
 theorems carry this paper's argument:
 
@@ -236,7 +253,7 @@ theorems carry this paper's argument:
 | `Cpm.serialization_semantic` | exactly one channel per tick, at every scale, never zero and never two | [MEASURED] |
 | `Cpm.omega_chain_colimit_up` | the ω-chain universal property in $[\omega^{\mathrm{op}}, \mathbf{CPM}]$, with its constant-space caveat stated rather than smoothed | [MEASURED] |
 | `Cpm.cpm_coproducts_not_products` | finite coproducts exist in CPM, and products do not | [MEASURED] |
-| `Cpm.grow_chain_colimit_grain` | the growing chain's per-level approximants, its graded law and its strict dimension growth — and no universal property | [MEASURED] |
+| `Cpm.grow_chain_colimit` | the growing chain's levelwise colimit: stabilization, finite levels, every cocone factoring through it uniquely — in the covariant home, the contravariant read proved not a channel | [MEASURED] |
 | `Cpm.sl2_irred` | the truncation closure is irreducible for every ℓ, with the ℓ = 3 instances kept as named theorems | [MEASURED] |
 
 **The axiom policy, and why it is not the one the plan first asked for.** The allowlist is
@@ -247,15 +264,14 @@ lane needs carries `Classical.choice`, and ℚ(i) is `Rat`-valued, so no theorem
 can be zero-choice while stating its algebra with core `Rat` lemmas [MEASURED at stage 1,
 27 of 27 lemmas]. The policy was ratified on that measurement rather than widened silently,
 and the gate prints the choice-free count on every run so that drift toward choice is
-visible in the output instead of hidden in a proof. 72 of 347 theorems are choice-free; the
-other 275 depend on `Classical.choice` and nothing else outside the allowlist.
+visible in the output instead of hidden in a proof. 75 of 365 theorems are choice-free; the
+other 290 depend on `Classical.choice` and nothing else outside the allowlist.
 
-**One pricing lesson, recorded because it is a result.** The lane's plan priced the
-`finRange`/`.val` induction that a growing-space embedding needs at 150–400 lines and called
-it the unit's unknown. It is roughly twenty-five lines: the induction the plan was pricing
-already existed in the lane as `Cpm.sumL_map_ite`, so the embedding-is-a-channel proof
-`Cpm.growRes_tp` is one collapse lemma plus one rewrite [MEASURED]. The lesson is not about
-this lane's cleverness; it is that a price quoted without a search of the existing
+**One pricing lesson, recorded because it is a result.** The plan priced the
+`finRange`/`.val` induction a growing-space embedding needs at 150–400 lines and called it
+the unit's unknown; it is roughly twenty-five, because the induction already existed as
+`Cpm.sumL_map_ite` and the embedding-is-a-channel proof `Cpm.growRes_tp` is one collapse
+lemma plus one rewrite [MEASURED]. A price quoted without a search of the existing
 sum-induction lemmas is a guess, and this paper's estimates of what remains (§4) should be
 read with that in mind.
 
@@ -349,7 +365,9 @@ The guarded functional is `Cpm.guardStep`, and the reading of the shift it uses 
 
 **U2, coproducts and not products.** The coproduct of two spaces is their direct sum `α ⊕ β`, and the coproduct of two channels is the block Kraus list: `Cpm.blockOps` keeps the given list on the left block, the other on the right, and zero off the diagonal, and `Cpm.blockOps_tp` proves trace preservation in general, from the zero off-diagonal blocks rather than by evaluation [MEASURED]. The injections `Cpm.injLOps` and `Cpm.injROps` are channels (`Cpm.injL_tp`, `Cpm.injR_tp`), and the two-channel universal property holds: the mediating block map is `Cpm.copairOps`, and it is trace-preserving (`Cpm.copair_tp`) precisely because its Kraus index is the **disjoint union** `κ ⊕ μ` — over the product index the cross terms `fᵢ†gⱼ` enter the trace-preservation sum and it fails, which the falsifier's off-diagonal arm measures. The copairing composes back to the given pair (`Cpm.copair_comp_injL`, `Cpm.copair_comp_injR`). The negative half sits beside the positive one: the projection `π₁ : Bool ⊕ Bool → Bool` keeps the first block and drops the second, and `Cpm.proj_not_tp` proves it is **not** a channel — the second block of the trace-preservation sum is `0` where the identity has `1`, which is a plainer mechanism than the `1 + 1 ≠ 1` of the delicate clause. One compiled statement carries the pair, `Cpm.cpm_coproducts_not_products`: finite coproducts exist in CPM, and the product does not [MEASURED].
 
-**U3, the growing grain.** A growing chain is where a stream of growing dimension would live, and what the lane can claim about it is narrower than "the colimit of a growing chain". Two graded shapes are stated. `Cpm.GradedPresheaf` gives every arrow its *own* Kraus index, so that a composite's index can genuinely be a product, and `Cpm.IsGradedLaw` is its functoriality at the action level; `Cpm.GradedChain` is the covariant mirror, trace-preserving on the arrow region only. The split is measured, not stylistic: `GradedPresheaf`'s trace-preservation field is total in both indices, and a growing embedding family cannot inhabit it — read in the presheaf direction at `m > n` the embedding is the projection that keeps the first coordinates, and `Cpm.growContra_not_tp` **proves** it is not a channel, the trace-preservation sum being `0` at the top source coordinate where the identity has `1` [MEASURED]. The concrete chain is therefore the mirror: `obj n = Fin (n+1)` with `List.finRange` bases, `Cpm.growRes` the basis embedding and `Cpm.growTick` the embed tick, inhabited as `Cpm.growChain` with the law proved (`Cpm.growChain_isLaw`). `Cpm.grow_chain_colimit_grain` is the whole claim: the levels' bases are bases, every tick is a channel, the family is functorial at the matrix level (`Cpm.growRes_comp`) and satisfies the graded law at the action level, and the dimensions grow strictly (`Cpm.grow_dim_strict`) and without bound (`Cpm.grow_unbounded`) [MEASURED]. There is **no** universal property in that conjunction, deliberately: U1's is leg-forced by a constant chain space, and over a growing chain the legs are embeddings and force nothing, so no cocone structure is built and `cocone_factors` is not transported. And because the dimensions grow without bound, the union is not finite-dimensional: the colimit object is not an object of CPM(FdHilb), which is the W3 fence restated at the graded grain [MEASURED — the growth theorems; INTERPRETATION: that the direct system's colimit object is the union, which no statement in the file asserts].
+**U3, the growing grain.** A growing chain is where a stream of growing dimension would live, and what the lane can claim about it is narrower than "the colimit of a growing chain". Two graded shapes are stated. `Cpm.GradedPresheaf` gives every arrow its *own* Kraus index, so that a composite's index can genuinely be a product, and `Cpm.IsGradedLaw` is its functoriality at the action level; `Cpm.GradedChain` is the covariant mirror, trace-preserving on the arrow region only. The split is measured, not stylistic: `GradedPresheaf`'s trace-preservation field is total in both indices, and a growing embedding family cannot inhabit it — read in the presheaf direction it is the projection that keeps the first coordinates, and `Cpm.growContra_not_tp` **proves** that projection is not a channel [MEASURED]. The concrete chain is therefore the mirror: `obj n = Fin (n+1)` with `List.finRange` bases, `Cpm.growRes` the basis embedding and `Cpm.growTick` the embed tick, inhabited as `Cpm.growChain` with the law proved (`Cpm.growChain_isLaw`). `Cpm.grow_chain_colimit_grain` is the whole claim: the levels' bases are bases, every tick is a channel, the family is functorial at the matrix level (`Cpm.growRes_comp`) and satisfies the graded law at the action level, and the dimensions grow strictly (`Cpm.grow_dim_strict`) and without bound (`Cpm.grow_unbounded`) [MEASURED]. That conjunction carries **no** universal property, deliberately: U1's is leg-forced by a constant chain space, and over a growing chain the legs are embeddings and force nothing. Supplying that missing half is U4's, next. And because the dimensions grow without bound, the union is not finite-dimensional: the colimit object is not an object of CPM(FdHilb), which is the W3 fence restated at the graded grain [MEASURED — the growth theorems; INTERPRETATION: that the direct system's colimit object is the union, which no statement in the file asserts].
+
+**U4, the growing chain's levelwise colimit.** `Cpm/GrowColim.lean` supplies the factoring direction U3 left open, and its shape is narrower than the phrase "the colimit of a growing chain". The home is not the lane's `Presheaf`: read contravariantly, the growing family's restriction is the keep-first-coordinates projection, and `Cpm.growColim_not_contra` proves it is not a channel for every `n < m` (U3's `growContra_not_tp` was the `(0,1)` instance) [MEASURED], so the chain's stages cannot be presheaves at all and the colimit lives in the covariant `GradedChain` home. There the answer is exact. The stabilization lemma is `Cpm.stgIdx_stab` and `Cpm.stgObj_stab`: at fixed level `n` the stage family stops growing at stage `n`, so every level of the colimit is a finite stage — `n+1`-dimensional by `Cpm.growColim_dim`, with its space pinned by `Cpm.growColim_obj`. `Cpm.growColimCocone` is the colimit's own cocone, proved rather than assumed; `Cpm.growCocone_factors` gives the mediating arrow of an arbitrary cocone; `Cpm.growCocone_unique` forces it between two *different* candidates rather than an arrow against itself; and `Cpm.grow_chain_colimit` is the nine-way conjunction [MEASURED]. The wording is the claim: a levelwise colimit of stabilizing ω-chains of graded shapes with finite levels — not an ind-completion, not a colimit of arbitrary diagrams, and not the guarded fixpoint's uniqueness. Q1's uniqueness at the ω-limit stays open, and it is the fixpoint's question, not this colimit's.
 
 **Named, not built.** §4's last bullet is the residue stated as a fence; here it is enough to say which shapes the files deliberately do not build: the ind-completion, in which the growing union *is* an object; arbitrary-diagram colimits; coequalizers; and a growing chain whose tick is a general channel rather than an isometry — the last is where the graded shape's per-arrow Kraus index would genuinely be exercised, and this lane does not instantiate it. Each is a named gap; none is a claim.
 
@@ -405,14 +423,15 @@ The guarded functional is `Cpm.guardStep`, and the reading of the shift it uses 
   [MEASURED]. So "levelwise colimits in CPM" is honest for coproducts and empty for
   products, and the paper says which.
 
-- **No universal property is claimed at the graded grain.** The growing-space chains have
-  per-level approximants, a graded law and strict dimension growth
-  (`Cpm.grow_chain_colimit_grain`), and nothing more. The ω-chain universal property of
-  `Cpm.omega_chain_colimit_up` is leg-forced by a *constant* chain space and is not
-  transported; over a growing chain the legs are embeddings and force nothing. The
-  negative half is a theorem too: read in the presheaf direction the embedding family is
-  provably not trace-preserving (`Cpm.growContra_not_tp`), which is why the concrete chain
-  is stated in a covariant mirror at all. And because the dimensions grow without bound
+- **The growing chain's universal property is claimed in a covariant home, and not in the
+  presheaf category.** The levelwise colimit of §3.5 exists at finite levels, with every
+  cocone factoring through it and the mediating arrow forced (`Cpm.grow_chain_colimit`), and
+  its home is the covariant `GradedChain` rather than $[\omega^{\mathrm{op}},
+  \mathbf{CPM}]$: read in the presheaf direction the growing restriction is provably not a
+  channel for every `n < m` (`Cpm.growColim_not_contra`; `Cpm.growContra_not_tp` is the
+  `(0,1)` instance), so the chain's stages cannot be presheaves. Two fences ride on that
+  sentence. The uniqueness is the colimit's and not the guarded fixpoint's — Q1's uniqueness
+  at the ω-limit is posed and unanswered. And because the dimensions grow without bound
   (`Cpm.grow_unbounded`), the union is not finite-dimensional — the colimit object is not
   an object of CPM(FdHilb), which is exactly the W3 fence at graded grain [MEASURED].
 
@@ -425,17 +444,71 @@ The guarded functional is `Cpm.guardStep`, and the reading of the shift it uses 
 
 - **Axiom policy, printed.** The allowlist is `propext`, `Quot.sound`, `Classical.choice`,
   ratified on measurement (ledger #1246) and checked mechanically on every gate run, with
-  `sorryAx` and the two `Lean` trust axioms banned. The choice-free count is 72 of 347
+  `sorryAx` and the two `Lean` trust axioms banned. The choice-free count is 75 of 365
   [MEASURED]. A genuinely needed axiom outside the allowlist would be an exception raised
   with the human, never a silent widening of the list.
 
-- **No physics.** The horizon reading of the shift, the scale-freeness of the tick, and
-  every empirical statement belong to [PS] and stay there. This lane is mathematics about
-  the dictionary's target, and the dictionary itself is [INTERPRETATION] throughout. A
-  [PROJECTION] would be a statement about what a physical instantiation could exhibit; this
-  paper makes none, and the label appears in this section only to mark its absence.
+- **No physics is claimed.** The horizon reading of the shift, the scale-freeness of the
+  tick, and every empirical statement belong to [PS] and stay there. This lane is mathematics
+  about the dictionary's target, and the dictionary itself is [INTERPRETATION] throughout.
+  §5's experiments are [PROJECTION]s — statements about what a physical instantiation could
+  exhibit — and they are programmes, not results: none was run for this paper, and none is
+  evidence for any theorem in it.
 
-## 5. References
+## 5. The experiments that would settle the rest
+
+The mechanized half of this paper ends at a boundary worth drawing precisely: the
+theorems say what the construction is, and no theorem says that a physical process is that
+construction. Three claims above have an empirical reading, and each is
+testable in the ordinary register of discrete-time open quantum systems — a system driven
+once per tick, its state read out between ticks. What follows is a programme, not a result:
+none of these experiments has been run for this paper, and none can promote a fence of §4
+into a theorem [PROJECTION].
+
+**E1, the stroboscopic serialization test.** Drive a system with a periodic control
+sequence, one control operation per period, and reconstruct the one-period map by quantum
+process tomography at the period boundaries [CN97]; the stroboscopic description of a
+periodically driven system is exactly that one-map-per-period picture [BDP15]. The claim
+under test is the physical reading of one channel per tick — §3.3's count-level meeting and
+§3.4's `Cpm.serialization_semantic`: the reconstructed `n`-period map should equal the
+`n`-fold composition of the one-period map, at several `n`. The falsifier is the more
+informative outcome: an `n`-period map that is not the `n`-fold composite, because two
+operations act per period or because the period boundary is not where the state is
+re-prepared. This tests a composition law and not the lane's arithmetic — it can fail
+without any theorem here being wrong, and it can agree without any theorem here being
+confirmed [PROJECTION].
+
+**E2, the joint-observable test on tensor streams.** A stream is one system per tick, so a
+measurement spanning several ticks is an effect on a tensor product rather than a product of
+single-tick effects; the quantum-network setting is where such effects are standard [CDP09].
+The companion simulator measured that Q1's missing pin is exactly a coherent joint
+observable that no mode of the dictionary could write [CCS-sim], and the limit census
+measured that the freedom between candidate solutions persists and grows at finite grain.
+The experiment asks whether the joint statistics of several ticks are determined by the
+single-tick map. Its falsifier — joint statistics that no composition of single-tick
+channels reproduces — would read as the physical shadow of the mathematical fact the lane
+already carries: uniqueness does not live at any finite grain [PROJECTION;
+INTERPRETATION: that a laboratory stream is the object whose statistics the census
+enumerates].
+
+**E3, the count test.** The cheapest of the three, and the only one whose stated alternative
+is a small number. A per-tick emission record — photon counting or any equivalent — with two
+tails under test: the seed emits nothing, and each tick emits exactly one. The claim is a
+distribution confined to one emission per tick, set against mass at two emissions in a tick
+or at a silent tick — the shape `Cpm.serialization_semantic` and
+`CpmBridge.serialization_meets` give the count [PROJECTION].
+
+**What no experiment can settle.** The denotation bridge (§2.4) is not an empirical claim:
+an experiment compares a model to a process, and "the tower's levels are the calculus's
+unfold stages" is an identification of two formal systems that only a proof or a refutation
+could settle [INTERPRETATION]. Wall 1 is in the same class — the absence of a cartesian
+closed structure is a fact about a type, not a measurement. Q1's uniqueness is a question
+about a category, which an experiment can make more or less physically interesting but not
+true. And nothing here needs, or is allowed to use, the private experimental setting of the
+sibling program's author: a prospective test that would require it is withheld rather than
+sketched. No experiment can settle the denotation.
+
+## 6. References
 
 - [PS] *Conservation as Grammar: No-Cloning and Unitarity as Structural Theorems of a
   Guarded Linear Calculus, with a Holographic Resolution Bound.* The sibling paper
@@ -456,3 +529,10 @@ The guarded functional is `Cpm.guardStep`, and the reading of the shift it uses 
   Methods in Computer Science* 8(4).
 - [AM13] Atkey, R., & McBride, C. (2013). Productive coprogramming with guarded recursion.
   *Proc. ICFP 2013*, pp. 197–208.
+- [CN97] Chuang, I. L., & Nielsen, M. A. (1997). Prescription for experimental determination
+  of the dynamics of a quantum black box. *Journal of Modern Optics* 44, 2455–2467.
+- [BDP15] Bukov, M., D'Alessio, L., & Polkovnikov, A. (2015). Universal high-frequency
+  behavior of periodically driven systems: from dynamical stabilization to Floquet
+  engineering. *Advances in Physics* 64, 139–226.
+- [CDP09] Chiribella, G., D'Ariano, G. M., & Perinotti, P. (2009). Theoretical framework for
+  quantum networks. *Physical Review A* 80, 022339.

@@ -978,3 +978,79 @@ were left alone.
 
 **A `Reproducibility` note in §2.2** states the whole gate as one command line and that it
 runs offline (no `[[require]]`, empty package list). Word count 9672 → 9760 (ceiling 11000).
+
+### P5 — the QGDT frame, the experiments, and the stale fences (w320)
+
+**The frame.** The human set the paper's frame on 2026-11-27: *this is as far as we can
+get with proofs; here are the experiments that would prove it physically*. P5 writes that
+frame into the paper rather than around it. The title is now *Quantum guarded domain theory,
+mechanized as far as proofs go: a runnable CPM(FdHilb) presheaf semantics and the experiments
+that would settle the rest*. Alternatives recorded for the human, not taken: (a) *As far as
+proofs go: a CPM(FdHilb) presheaf semantics, its fences, and the experiments that would
+settle the rest* (drops "quantum guarded domain theory" from the title); (b) the P1–P4 title,
+*A runnable CPM(FdHilb) in pure-core Lean: presheaves, the shift, and the guarded fixpoint*
+(the construction's title, not the frame's); (c) *The quantum guarded domain theory question
+at finite grain: what a proof assistant settles, and what only an experiment can* (the
+blueprint's second candidate, sharpened to the frame). Each is a one-line change to
+`paper/paper.md` and to nothing else; the fences do not name the title.
+
+**The stale fences repaired (U4's review, should-fix), paper and gate together.** The counts
+are the gate's own, re-measured on this tree: `paper.md` said 347/72/36 lane files at three
+places (abstract, §2.3 twice) and the fence literal said "347 theorems audited"; the tree
+measures **365 theorems audited, 75 choice-free, 38 lane files — 42 under the manifest,
+which also counts the paper slot's four**, and that is what the paper now says at :13, :225,
+:250 and :428. The graded-grain claim was worse than stale, it was false: the paper said "No
+universal property is claimed at the graded grain" in a table row and in a Scope bullet,
+while `grow_chain_colimit` now states one. Both now carry the U4 truth — the levelwise
+colimit, its stabilization lemma, its finite levels, its factoring and its uniqueness, in
+the covariance home `GradedChain`, with `growColim_not_contra` proving that the contravariant
+read is not a channel for every `n < m` so that the lane's `Presheaf` cannot host it. §3.5
+gains a U4 paragraph, §2.3's table row is `grow_chain_colimit`, and the §4 bullet is the
+fence in its new form.
+
+**The gate's fences changed with the paper, and each change was falsified.** Rule 2's literal
+strings: "347 theorems audited" → "365 theorems audited"; "No universal property is claimed
+at the graded grain" → "The growing chain's universal property is claimed in a covariant
+home"; and one NEW fence, "No experiment can settle the denotation", which is what stops §5
+from being read as evidence. Rule 1 gains one required section ("The experiments that would
+settle the rest"). Four mutations on a /tmp copy of paper.md + citations.md, each RED on its
+own line (MEASURED): the old count restored → `FAIL scope sentence missing: '365 theorems
+audited'`; the old graded-grain fence restored → `FAIL scope sentence missing: 'The growing
+chain's universal property is claimed in a covariant home'`; the new §5 fence replaced by its
+negation → `FAIL scope sentence missing: 'No experiment can settle the denotation'`; the
+section retitled away → `FAIL section missing: The experiments that would settle the rest`.
+The U4 review's falsifier is therefore closed in the honest direction: `cpm-check` prints
+365/75 and `paper.md:13` prints 365/75.
+
+**The new §5, in the public phenomenology register only.** "The experiments that would settle
+the rest" states three programmes and one refusal, all [PROJECTION]s: E1 the stroboscopic
+serialization test (one control operation per period, the one-period map reconstructed by
+quantum process tomography, the `n`-period map compared against the `n`-fold composite — the
+physical reading of one channel per tick); E2 the joint-observable test on tensor streams (an
+effect spanning several ticks, and whether the joint statistics are determined by the
+single-tick map — the Q1 pin the probes measured absent, and the falsifier that reads as
+"uniqueness does not live at any finite grain"); E3 the count test (an emission record with
+mass at two in a tick or at a silent tick as the alternatives). Then what no experiment can
+settle: the denotation bridge (an identification of two formal systems, not a process), wall
+1 (a fact about a type), Q1 at the limit (a question about a category) — and the statement
+that a test requiring the sibling program's private experimental setting is withheld rather
+than sketched. The Charlie rule (ledger #735) is held: no working-geometry or cosmology
+content, no board, nothing private, and nothing here names one. References go to §6;
+`CN97`, `BDP15` and `CDP09` are three new rows, each fetched from Crossref on 2026-11-28
+(DOI, container, volume, pages/article number, issue date from the fetch; `CDP09` carries an
+article number because that is how Crossref holds it). Word count 9760 → 10910 (ceiling
+11000; the §5 prose and the U4 paragraph spend it, and three long-standing paragraphs were
+compressed rather than the fences).
+
+**What stays open, restated in the frame.** Q1's uniqueness at the limit (posed, unanswered);
+the denotation bridge (count-level only, [INTERPRETATION] and deferred); `Ind(CPM)` as a
+category; arbitrary-diagram colimits and coequalizers; the higher-order wall (untouched); and
+a growing chain whose tick is a general channel. The paper says each in §4 and says which of
+them §5 can and cannot reach.
+
+**Gate.** One command line, all exit 0:
+
+```
+cd cpm-lean && bash scripts/paper-check.sh && bash scripts/sync-check.sh \
+  && ulimit -n 16384 && bash scripts/cpm-check.sh
+```
