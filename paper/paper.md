@@ -91,11 +91,11 @@ higher-order wall. A reader who wants wall 1 addressed will not find it here.
 **Wall 2, streams and the dagger: compiled as a theorem pair.** The wall is not an
 inconvenience to be smoothed; it is a variance, and the lane states it twice. It was first
 measured at toy grain in the companion simulator [CCS-sim], and the Lean pair is that
-measurement promoted to a theorem. In the
-abstract, `Cpm.dagger_shift_commutes` proves that the dagger commutes with the shift as an
-equality of Kraus operators, while `Cpm.guarded_dagger_contravariant` proves that a forward
-guardedness square for a daggered family yields only the *transposed* square — the forward
-one is not well-typed, and the theorem's hypothesis is the forward square it cannot keep.
+measurement promoted to a theorem. In the abstract, `Cpm.dagger_shift_commutes` proves that
+the dagger commutes with the shift as an equality of Kraus operators, while
+`Cpm.guarded_dagger_contravariant` proves that a forward guardedness square for a daggered
+family yields only the *transposed* square — the forward one is not well-typed, and the
+theorem's hypothesis is the forward square it cannot keep.
 At concrete grain the same pair appears as `Cpm.wall2_tower` and
 `Cpm.discardFam_dagger_not_tp`. Both are [MEASURED]. The delicate clause of §3.6 — the
 partial trace's adjoint, unital but not trace-preserving — is a theorem here and not a
@@ -169,8 +169,9 @@ What replaces a library is a small amount of hand-rolled algebra. The scalars ar
 represented as a structure of two core `Rat`s with the ring operations, conjugation and the
 squared norm proved by hand. Matrices are functions, `Cpm.Mat A B` being `A → B → C`, with
 composition, the identity, the Kronecker product and the trace; the dagger is conjugate
-transpose. Positivity is *not* quadratic-form non-negativity: `Cpm.IsPSD` is defined so
-that it implies a non-negative trace (`Cpm.psd_trace_nonneg`), and channels are
+transpose. Positivity is *not* quadratic-form non-negativity: `Cpm.IsPSD` is the strictly
+stronger condition that the matrix *is* a Hermitian square, `A = B†B`, from which a
+non-negative trace follows (`Cpm.psd_trace_nonneg`); and channels are
 Kraus-primary — a family $K$ with $\sum_i K_i^\dagger K_i = I$ — rather than Choi-primary.
 The reason is a measured one and it is a theorem's worth of honesty: over ℚ(i) the two are
 not equivalent, and the two-way Choi–Kraus statement is false, with $J = [[3]]$ a witness
@@ -206,11 +207,11 @@ The lane's gate is one shell script, `scripts/cpm-check.sh`, and it is the reaso
    standalone with no admitted axiom, and the bridge file compiles against the calculus's
    prebuilt oleans with its own axiom block inside rule 4's allowlist.
 
-Rules 1–4 are the standard spine of a mechanized-artifact gate. Rules 5–7 are what this
-lane added, and each answers a failure mode the lane actually met: a theorem outside the
-audit, a neighbour dirtied by a convenient edit, a probe that only runs in the presence of
-the thing it is meant to test. The gate is not a formality around the mathematics; it is
-the part of the paper a reader can re-run.
+Rules 1–4 are the standard spine of a mechanized-artifact gate. Rules 5–7 answer failure
+modes the lane met in practice: a theorem outside the audit, a neighbour dirtied by a
+convenient edit, a probe that only runs in the presence of the thing it is meant to test.
+The gate is not a formality around the mathematics; it is the part of the paper a reader
+can re-run.
 
 ### 2.3 Running totals, and one pricing lesson
 

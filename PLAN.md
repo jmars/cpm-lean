@@ -743,7 +743,7 @@ the off-by-one into the embed's own definition breaks the delta collapse.
 
 The slot §3 designed and ledger #1234 held open is now wired: `paper/paper.md` (the
 opening — abstract, §1 introduction, §2 the lane and its gate, §3 scope and limits,
-§4 references; 3886 words), `paper/citations.md` (seven rows, no-row-no-reference),
+§4 references; 3891 words), `paper/citations.md` (seven rows, no-row-no-reference),
 and two gates modeled line-by-line on physical-iso's:
 
 - `scripts/paper-check.sh` — required sections; the fences as LITERAL strings (`rg -qF`,
