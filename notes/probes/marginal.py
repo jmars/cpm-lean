@@ -132,6 +132,12 @@ def states():
               (1, 1, 0, 0), (0, 1, 1, 0), (1, 0, 1, 0), (0, 0, 1, 1),
               (1, -1, 0, 1)]:
         yield {(p, q): F(v[i] if p == q else 0) for i, p in enumerate(B2) for q in B2}
+    # ONE OFF-DIAGONAL state: every state above is diagonal (`p == q`), so a
+    # model bug confined to the coherences would pass the arm unseen. This is
+    # `(|00> + |11>)(<00| + <11|)`, rank one and PSD, carrying both coherences.
+    hi, lo = (True, True), (False, False)
+    yield {(p, q): F(1 if p in (hi, lo) and q in (hi, lo) else 0)
+           for p in B2 for q in B2}
 
 
 def statesB():

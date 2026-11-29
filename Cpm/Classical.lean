@@ -29,7 +29,8 @@
   duplicable knower. The product's UNIVERSAL PROPERTY on that sub-sector — the
   triangle laws, `pair_tp`, `tpSum_kron` and the `IsClassical` closure — is §6,
   at the classical (dephasing-invariant) grain; §6's header states exactly which
-  general case it does NOT reach and why (unitality). Over QUANTUM objects the
+  general case it does NOT reach and why (the marginal's naturality proof gap,
+  plus the dephasing restriction the copy forces). Over QUANTUM objects the
   sector has none: `copy_ne_tensor_square`
   shows the copy is NOT the tensor diagonal (the state coherent in the basis
   copies to something other than `ρ ↦ ρ ⊗ ρ`), which is the no-cloning content at
@@ -393,13 +394,18 @@ theorem pair_coproduct_not_tp :
   rw [hzero, hone] at hentry
   exact one_ne_zero_C hentry.symm
 
-/-- **The basis copy is NOT unital** — the measured reason the general triangle
-law is out of reach. Unitality asks `Σᵢ Kᵢ Kᵢ† = I` on the target; for the copy
-the Kraus sum at the pair entry `((true,false),(true,false))` is `C.zero`, while
-`matId` has `C.one` there (the matrix `Σ_c |c,c⟩⟨c,c|` is rank-deficient on the
-pair). So the copy is TP (`copy_tp`) and NOT unital, and the marginal's
-naturality — the one missing step of the general universal property — cannot be
-instantiated at it. At the `Bool` witness (the lane's anti-fiat grain). -/
+/-- **The basis copy is NOT unital** — a real, landed fact about the copy, and
+NOT the reason the general triangle law is out of reach. Unitality asks
+`Σᵢ Kᵢ Kᵢ† = I` on the target; for the copy the Kraus sum at the pair entry
+`((true,false),(true,false))` is `C.zero`, while `matId` has `C.one` there (the
+matrix `Σ_c |c,c⟩⟨c,c|` is rank-deficient on the pair). So the copy is TP
+(`copy_tp`) and NOT unital; what the general triangle actually needs is the
+partner's TRACE-PRESERVATION, which the copy has — MEASURED by
+`notes/probes/marginal.py`, where the marginal's naturality HOLDS for a
+TP-and-NOT-unital partner and FAILS for a unital-and-NOT-TP one (see this
+section's header). What the copy DOES force is the dephasing restriction:
+`Tr₂ ∘ Δ = dephase` (`copy_counit_up_to_dephase_left`), not the identity. At the
+`Bool` witness (the lane's anti-fiat grain). -/
 theorem copy_not_unital : ¬ Cpm.IsUnital bitAs bitAs (copyOps (α := Bool)) := by
   intro h
   simp only [Cpm.IsUnital] at h
@@ -452,7 +458,9 @@ theorem dephase_fixes_diagonal (ρ : Mat Bool Bool) (h : IsDephasingInvariant ρ
 `dephase_fixes_diagonal`: on the dephasing-invariant sector the product's first
 projection undoes the copy exactly. This is the special case `f = g = id` of the
 product's universal property, which is the one the sector's own copy can carry
-(see this section's header for why the general case would need unitality). -/
+(see this section's header: the missing step is the marginal's naturality, whose
+load-bearing hypothesis is the partner's TP and not its unitality, and what the
+copy forces is the dephasing restriction). -/
 theorem pair_triangle_left (ρ : Mat Bool Bool) (h : IsDephasingInvariant ρ) :
     chanApply bit4As bitAs (traceOutOps Bool Bool)
         (chanApply bitAs bitAs (copyOps (α := Bool)) ρ) = ρ := by
