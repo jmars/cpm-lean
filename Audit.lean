@@ -482,6 +482,7 @@ above, for rule 5's regex.
 #print axioms pair_tp
 #print axioms pair_coproduct_not_tp
 #print axioms copy_not_unital
+#print axioms pairing_tp
 #print axioms dephase_fixes_diagonal
 #print axioms pair_triangle_left
 #print axioms pair_triangle_right

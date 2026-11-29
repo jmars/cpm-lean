@@ -277,15 +277,21 @@ needed, so it is proved first:
 
 WHAT THIS DOES **NOT** CLAIM, and the reason is measured rather than stylistic.
 The general universal property — `π₁ ∘ ⟨f,g⟩ = f` for ARBITRARY classical `f, g`
-— is NOT here. Its one missing step is the marginal's naturality
-`Tr₂ ∘ (f ⊗ g) = f ∘ Tr₂`, and that needs the partner factor to be UNITAL
-(`Σ_c L(c,c₁)·conj(L(c,c₁')) = δ`), not merely TP. The basis copy is TP and NOT
-unital — `copy_not_unital` below proves it at the pair entry
-`((true,false),(true,false))`, where the copy's `KK†` sum is `0` and `matId` has
-`1` (`Σ_c |c,c⟩⟨c,c|` is rank-deficient on the pair) — so the general triangle
-does not follow from this section's landing, and stating it would be a claim
-whose hypothesis the sector's own copy fails. The provable triangle is the
-DIAGONAL one, on dephasing-invariant states, which is what is proved. Nor is
+— is NOT here: its one missing step, the marginal's naturality
+`Tr₂ ∘ (f ⊗ g) = f ∘ Tr₂`, is not yet a theorem in this file. The hypothesis that
+naturality actually needs is the partner's TRACE-PRESERVATION, not its
+unitality — MEASURED by the independent probe `notes/probes/marginal.py` (which
+first reproduces `copy_counit_up_to_dephase_left`, so a disagreement is the
+claim's): the identity HOLDS for a partner that is TP and NOT unital — the basis
+copy's own profile — and FAILS for a partner that is unital and NOT TP. The
+basis copy's non-unitality is real and landed (`copy_not_unital` below, at the
+pair entry `((true,false),(true,false))`, where its `KK†` sum is `0` and `matId`
+has `1`), but it is not what blocks the general triangle; the unital arithmetic
+`Σ_c L(c,c₁)·conj(L(c,c₁')) = δ` is simply the wrong side of `L`. What the copy
+DOES force is the dephasing restriction: its co-counit law is `Tr₂ ∘ Δ = dephase`
+(`copy_counit_up_to_dephase_left`), not the identity, and `counit_fails_off_classical`
+is the measured refutation off the sector. The provable triangle is the DIAGONAL
+one, on dephasing-invariant states, which is what is proved. Nor is
 `pair_tp` a claim about the DIRECT SUM: `pair_coproduct_not_tp` below refuses
 `copy ⊗ projOps` — the object is the Kronecker pair, and `proj_not_tp`
 (`Cpm/Colimit.lean`) is why.
@@ -407,6 +413,21 @@ theorem copy_not_unital : ¬ Cpm.IsUnital bitAs bitAs (copyOps (α := Bool)) := 
     simp [matId]
   rw [hzero, hone] at hentry
   exact one_ne_zero_C hentry.symm
+
+/-- **THE PAIRING IS A CHANNEL**: `⟨f,g⟩ = (f ⊗ g) ∘ Δ`, the copy followed by
+the pair map, is TP whenever `f` and `g` are — `tp_comp` of `copy_tp` and
+`pair_tp`. This is the composite the product's universal property is built on
+(the map OUT of the diagonal `A → B ⊗ D`), and it lands without the marginal's
+naturality: it is a statement about the Kraus list, not about the triangles. -/
+theorem pairing_tp {κ μ : Type} (κs : List κ) (μs : List μ)
+    (f : κ → Mat Bool Bool) (g : μ → Mat Bool Bool)
+    (hf : IsTP bitAs κs f) (hg : IsTP bitAs μs g) :
+    IsTP bit4As (kronElems bitAs (kronElems κs μs))
+      (compOps bit4As (copyOps (α := Bool)) (fun p : κ × μ => kron (f p.1) (g p.2))) :=
+  tp_comp bitAs bit4As bit4As bitAs (kronElems κs μs) (copyOps (α := Bool))
+    (fun p : κ × μ => kron (f p.1) (g p.2))
+    bit4As_nodup bit4As_complete copy_tp
+    (pair_tp bitAs bitAs κs μs f g hf hg)
 
 /-! ### 6.3 The two triangle laws, on the dephasing-invariant sector -/
 
