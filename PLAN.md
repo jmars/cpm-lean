@@ -1325,3 +1325,58 @@ Choi–Kraus narrowing, `Ind(CPM)`) and keeps cartesian closure, the denotation
 bridge, Q1 at the limit, growing-chain non-representability and arbitrary-diagram
 colimits. Word count 10910 → 10995 (ceiling 11000): the amendments spend it and §5
 plus §3's longest paragraphs were compressed rather than the fences.
+
+### The completeness batch (w345): five queued items
+
+**Item 1 — `copy_not_unital` (§6).** The §6 header called the basis copy "TP and
+NOT unital" and called that measured, with no theorem in tree. Landed:
+`¬ Cpm.IsUnital bitAs bitAs (copyOps (α := Bool))` at the pair entry
+`((true,false),(true,false))` (the copy's `KK†` sum is `C.zero`, `matId` has
+`C.one`), audited, and cited from the §6 header. Closes the w340 review's
+nice-to-have 1.
+
+**Item 2 — the arbitrary-basis lift (B3).** `eval_not_tp_general` lifts the
+`Bool` verdict to ANY index types and enumeration: a source point `p` with
+`p.1.2 ≠ p.2` has TP entry `C.zero` where `matId` has `C.one`. The other two A1
+witnesses did NOT land: `eval_computes`' general form is a nested
+`kronElems`/`sumL` reshape (a long proof, not attempted to a guess) and
+`currying_not_tp`'s general form is a `d_β` non-negativity argument (needs
+`1 + 1 + rest ≠ 1` over `C.IsNonneg`). Both are named in the theorem's docstring;
+the boundary is real, not a silence.
+
+**Item 3 — `pairing_tp` and the marginal-naturality wall.** `pairing_tp`: the
+composite `⟨f,g⟩ = (f ⊗ g) ∘ Δ` is a channel for any TP `f, g` (`tp_comp` of
+`copy_tp` + `pair_tp`). The marginal's naturality `Tr₂ ∘ (f ⊗ g) = f ∘ Tr₂` did
+NOT land as a theorem (the same nested-sum reshape as item 2). MEASURED by the
+new probe `notes/probes/marginal.py` (a `Fraction` model that FIRST reproduces
+the landed `copy_counit_up_to_dephase_left`, so a disagreement is the claim's):
+the identity HOLDS for a partner that is TP and NOT unital — the copy's own
+profile — and FAILS for a partner that is unital and NOT TP. **TP, not
+unitality, is the load-bearing hypothesis.** §6's header's mechanism sentence was
+therefore corrected to say so; the restriction that stands is the dephasing one
+(the copy's co-counit law is `Tr₂ ∘ Δ = dephase`). The general triangle is still
+unstated, but as SCOPE, not as an unattainability claim.
+
+**Item 4 — the growInd non-representability spike (companion).** MEASURED that
+the dimension-only route does NOT prove non-representability: representability
+would supply a CHANNEL from each level into a fixed `X`, and channels exist from
+any dimension into a fixed one (the trace into `⟨1⟩` is a legitimate cocone leg),
+so no inequality on `X.dim` follows. The honest half landed:
+`Companion.growFun_dims_unbounded : ¬ ∃ d, ∀ n, (growFun.obj n).dim ≤ d` (the
+32nd audited companion theorem), with the boundary in `Companion/Ind.lean`'s
+header: the residue is `Cpm`'s channel-rank invariant (plan Q4), not a `dim`
+argument.
+
+**Item 5 — the four companion-gate rule-5 holes.** (a) the forward scan's
+attribute group `?` → `*` (defensive: MEASURED Lean 4.35 rejects stacked
+`@[a] @[b]`, so no reachable source escapes today); (b) names are interpolated
+as LITERALS (`rg -x -F`), so a `?` in a theorem name no longer masks a missing
+audit; (c) the comment-blanking pre-pass tracks `"…"` strings and `--` line
+comments (byte-identical on all 6 real files, MEASURED); (d) the scan corpus is
+`mktemp -d` with an EXIT trap. Each hole was falsified before (old bytes: PASS)
+and after (new bytes: FAIL / clean).
+
+**Counts and gate.** cpm-lean: 417 theorems audited (414 + `copy_not_unital` +
+`eval_not_tp_general` + `pairing_tp`), 10 Lean probes + 6 python probes under
+`notes/probes`; companion: 32 audited (31 + `growFun_dims_unbounded`). `paper/`
+untouched — `paper.md` still prints 414, so the paper unit owes a count bump.
