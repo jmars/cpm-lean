@@ -56,6 +56,7 @@
   Run by `scripts/cpm-check.sh` rule 7 (`lake env lean`).
 -/
 import Cpm.Classical
+import Cpm.Denote
 
 set_option linter.unusedSimpArgs false
 set_option linter.unusedVariables false
@@ -190,6 +191,54 @@ theorem probe_triangle_off_classical_cited :
         (chanApply bitAs bitAs (probeCopyOps) offDiag) ≠ offDiag :=
   counit_fails_off_classical
 
+/-! ## 3. The `Denote` record is DATA — appended after `Cpm/Denote.lean` landed
+
+This section was appended in the commit that lands `Cpm/Denote.lean`, so arms 1
+and 2 above were already committed (8b4fd68) when the record under test existed.
+It carries the two structural arms the brief names.
+
+THE MISSING-FIELD ARM, MEASURED (not provable inside a compiling file: the whole
+point is that the literal does NOT compile). A `Denote` literal that omits the
+`classical` field, compiled with this lane's oleans on `LEAN_PATH`, answers:
+
+    error: Fields missing: `classical`
+
+so the table cannot be half-filled — a `Denote` value always carries every field.
+
+THE DATA-ONLY ARM (provable): a SECOND record value typechecks, so inhabiting
+`Denote` says nothing about the lane; the canonical record's content is
+`denote_sound`'s citations, and a junk record beside it is refuted by
+`record_is_data_only`. Restated here independently of the lane's own
+`junkDenote`, and paired with the check that the record's objects ARE the lane's
+(`denote.obj Typ.knower` is `Bool`, the basis type `copy_tp` is stated over). -/
+
+/-- The probe's own junk record: the canonical objects, the canonical chain, and
+a marking that calls every sort duplicable. -/
+def probeJunkDenote : Denote where
+  obj := denote.obj
+  basis := denote.basis
+  decEq := denote.decEq
+  classical := fun _ => true
+  guarded := denote.guarded
+
+/-- **REFUTED: the record forces nothing.** The junk marking disagrees with the
+canonical one at the content sort, so two different `Denote` values exist — the
+structure is data, and only `denote_sound`'s citations are evidence. -/
+theorem probe_denote_is_data :
+    probeJunkDenote.classical ≠ denote.classical := by
+  intro h
+  have hcontent : true = false := congrFun h Typ.content
+  exact absurd hcontent (by decide)
+
+/-- **CONTROL: the record's objects are the lane's, not invented.** The knower's
+object is the two-element basis the landed `copy_tp` is stated over, and the
+arrow's object is the Choi carrier's index — both by `rfl`, i.e. by the record's
+own definitions. -/
+theorem probe_denote_objects_are_the_lanes :
+    (denote.obj Typ.knower = Bool)
+      ∧ (denote.obj (Typ.hom Typ.content Typ.content) = (Bool × Bool)) :=
+  ⟨rfl, rfl⟩
+
 /-! ## The probe's own audit
 
 Same net as `Audit.lean`, so a falsifier that started leaning on `sorryAx` would
@@ -202,3 +251,5 @@ fail rule 7 instead of quietly becoming evidence. -/
 #print axioms probe_triangle_mutant_left_fails
 #print axioms probe_triangle_mutant_right_fails
 #print axioms probe_triangle_off_classical_cited
+#print axioms probe_denote_is_data
+#print axioms probe_denote_objects_are_the_lanes

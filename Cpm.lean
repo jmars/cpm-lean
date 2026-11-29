@@ -16,3 +16,4 @@ import Cpm.Graded
 import Cpm.SO3
 import Cpm.GrowColim
 import Cpm.Classical
+import Cpm.Denote

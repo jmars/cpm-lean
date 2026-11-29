@@ -489,3 +489,21 @@ above, for rule 5's regex.
 #print axioms isClassical_comp
 #print axioms pairDephase_tp
 #print axioms pairCopy_tp
+
+/-! ## Cpm/Denote.lean — the data-only type→object record (W1/C1) -/
+
+#print axioms basis_unit
+#print axioms basis_content
+#print axioms basis_knower
+#print axioms basis_prod
+#print axioms basis_hom
+#print axioms denote_unit
+#print axioms denote_tensor
+#print axioms denote_arrow
+#print axioms denote_knower_classical
+#print axioms denote_knower_copy
+#print axioms denote_content_not_classical
+#print axioms denote_prod_copy_tp
+#print axioms denote_guarded_stream
+#print axioms denote_sound
+#print axioms record_is_data_only
