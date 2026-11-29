@@ -12,9 +12,10 @@
     a bijection of CP maps at the set level (the two-way Choi correspondence over ℂ
     is the companion's `choi_psd_iff_kraus_ℂ`, not this file).
   * The evaluation is the RIGHT map and NOT a channel: `eval_computes` proves
-    `ev(choi id ⊗ ρ) = ρ` for an ARBITRARY `ρ`, while `eval_not_tp` proves its TP
-    matrix is the projector on the `a1 = a2` subspace — `C.zero` where the
-    identity is `C.one`.
+    `ev(choi id ⊗ ρ) = ρ` for an ARBITRARY `ρ` AT THE `Bool` WITNESS (`α = β =
+    Bool`, basis `bit8As`; the general-basis lift is NOT proved in this file),
+    while `eval_not_tp` proves its TP matrix is the projector on the `a1 = a2`
+    subspace — `C.zero` where the identity is `C.one`.
   * Currying does NOT carry TP to TP. The curried map's TP matrix is the partial
     trace of the original's over the output factor (`currying_tp_matrix`), which at
     `⊤ ⊗ Bool → Bool` is `1 + 1 = d_β`, not the identity (`currying_not_tp`, closed

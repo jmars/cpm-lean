@@ -458,3 +458,17 @@ above, for rule 5's regex.
 #print axioms idK_tp
 #print axioms sumL_kronElems
 #print axioms zero_ne_one_C
+
+/-! ## Cpm/Classical.lean — the duplicable (classical) sector (W1 leg B) -/
+
+#print axioms copy_tp
+#print axioms copy_no_measure_not_tp
+#print axioms discard_is_trace_out
+#print axioms discard_one_kraus_not_tp
+#print axioms marginal1_tp
+#print axioms marginal2_tp
+#print axioms classical_pair_has_tp_projections
+#print axioms copy_ne_tensor_square
+#print axioms copy_counit_up_to_dephase_left
+#print axioms copy_counit_up_to_dephase_right
+#print axioms counit_fails_off_classical

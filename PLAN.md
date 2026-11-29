@@ -1104,3 +1104,84 @@ them §5 can and cannot reach.
 cd cpm-lean && bash scripts/paper-check.sh && bash scripts/sync-check.sh \
   && ulimit -n 16384 && bash scripts/cpm-check.sh
 ```
+
+#### W1 — leg B (the duplicable sector) — ADOPTED from cnc/wt/w336, integrated over leg A
+
+**What landed (unit B1, w336; adopted here on top of A1).** `Cpm/Classical.lean`
+(+ import in `Cpm.lean`, 11 `#print axioms` lines, manifest regen,
+`notes/probes/falsify-classical.lean` committed FIRST on w336). The falsifier was
+committed before the file it falsifies and restates every object under its own
+name, so a wrong proof in `Classical.lean` cannot make it green. Leg B ran
+PARALLEL to leg A, so the four shared files (`Cpm.lean`, `Audit.lean`, PLAN.md,
+manifest) are re-applied here on top of A1's versions rather than merged, and the
+review's wording fixes (w338 F1–F4) are folded in: the header no longer claims
+"finite products", the paper cite is `physical-iso/paper.md:175,182`, each
+theorem is cited for the index it actually drops, and `2 · matId` is corrected to
+`2 · ones`.
+
+**The theorem set, and what each answers.**
+
+| name | statement | verdict |
+| --- | --- | --- |
+| `copy_tp` | the basis copy `K_c[p,a] = δ_{p.1 c}δ_{p.2 c}δ_{a c}` is TP at `Bool` | MEASURED: `Σ_c |c⟩⟨c| = I` |
+| `copy_no_measure_not_tp` | the same list with the INPUT index dropped is not TP | MEASURED: `2 · ones`, via `one_add_one_ne_one` |
+| `discard_is_trace_out` | the classical discard IS the lane's `trace_out` (`α = Unit`) | MEASURED: an APPLICATION of `trace_out_tp`, not a re-proof |
+| `discard_one_kraus_not_tp` | a discard written as ONE Kraus (the covector `Σ_c ⟨c|`) is not TP | MEASURED: rank one, entry `(true,false)` = `1` where `matId` has `0` |
+| `marginal1_tp` | the Kronecker pair's `Tr₂` (`π₁`) is TP | MEASURED: `trace_out_tp` at `Bool` |
+| `marginal2_tp` | the Kronecker pair's `Tr₁` (`π₂`) is TP | MEASURED by computation on the product basis |
+| `classical_pair_has_tp_projections` | both marginals TP **and** `¬ IsTP … (projOps Bool Bool)` | MEASURED: the direct-sum refusal is CITED (`proj_not_tp`, §11) |
+| `copy_ne_tensor_square` | `Δ(|+⟩⟨+|) ≠ |+⟩⟨+| ⊗ |+⟩⟨+|` | MEASURED at `((true,false),(true,false))`: `0` vs `1` |
+| `copy_counit_up_to_dephase_left/right` | `Tr₂ ∘ Δ = dephase` and `Tr₁ ∘ Δ = dephase` | MEASURED at `Bool` |
+| `counit_fails_off_classical` | on `|0⟩⟨1|` the same composite is not the identity | MEASURED |
+
+**The finding that changed the plan's wording, and it is the honest one.** Leg B
+item 8 of the plan expected the comonoid laws "cheap by concrete-entry csimp".
+Attempting `Tr₂ ∘ Δ = id` FAILED, and the failure is structural, not a proof
+obstacle: on an arbitrary state `Δ` measure-and-prepares and the marginal leaves
+`diag ρ`, so the co-cunit law holds only up to DE-PHASING. The file therefore
+states `Tr₂ ∘ Δ = dephase` / `Tr₁ ∘ Δ = dephase` and, as a refutation,
+`counit_fails_off_classical`. That is exactly the plan's leg-B falsifier (ii)
+MEASURED rather than assumed: the triangle/counit laws fail for the morphisms of
+ALL of CPM, so the classical sector must be restricted to the
+dephasing-invariant channels (`IsClassical` closure is B2). No claim of a
+comonoid law on the whole category is made anywhere; no Frobenius structure is
+claimed; coassociativity is NOT proved.
+
+**The honest claim, as the file's header carries it.** Over CLASSICAL objects the
+Kronecker pair's two projections ARE TP channels (`marginal1_tp` /
+`marginal2_tp`) — the classical-structure reading of the duplicable knower. That
+is the whole of the product claim: the product's UNIVERSAL PROPERTY on the
+classical subsector (the triangle laws, `pair_tp`, `tpSum_kron`, the `IsClassical`
+closure) is B2 and is NOT claimed here. Over QUANTUM objects the sector has none,
+in two independent measured sentences: the tensor diagonal is not the copy
+(`copy_ne_tensor_square`) and the direct sum's "projection" is not a channel
+(`proj_not_tp`, §11). "CPM is cartesian" and "CPM has finite products" remain
+FALSE and are not claimed. W1 closes for the DUPLICABLE sector at this grain.
+
+**Grain, stated so the row is not over-read.** The definitions are for an
+arbitrary index type with decidable equality; the CHANNEL verdicts are computed
+at `Bool` with `bitAs = [true, false]` (anti-fiat: core `Rat` is irreducible, so
+only a case-splittable index type is evaluable). The arbitrary-basis lift is
+B3 and is NOT claimed. `tpSum_kron`, `pair_tp`, the product's two triangle laws
+and the `IsClassical` closure are B2 and are NOT in this unit: `Classical.lean`
+proves the two marginals ARE the projections, not that they form a product's
+universal property. Nor does TP alone single out measure-and-prepare: the
+single-Kraus isometry `Σ_c |c,c⟩⟨c|` is TP as well, and what the copy adds is the
+MEASUREMENT — the index `copy_no_measure_not_tp` shows to be load-bearing. The
+BASIS index is load-bearing for the DISCARD (`discard_one_kraus_not_tp`).
+
+**Gate.** One command line, all exit 0:
+
+```
+cd cpm-lean && ulimit -n 16384 && bash scripts/cpm-check.sh \
+  && bash scripts/paper-check.sh && bash scripts/sync-check.sh
+```
+
+MEASURED: `ALL 7 RULES PASS`, `385 theorems audited / 76 choice-free` (374/76 at
+leg A alone, 376/75 at leg B alone — the integrated tree is leg A's 374 plus this
+leg's 11) and `falsify-classical` compiling standalone under rule 7;
+`paper-check` and `sync-check` stay green because the paper is untouched. NOTE
+for the paper unit: `paper/paper.md` still prints 365/75, so its count is now
+STALE by both legs (385/76 in the tree). That is a paper unit's edit (the fence is
+content-pinned and `paper/` is out of this unit's scope), not a green-gate
+excuse: `paper-check.sh` pins the LITERAL sentence and does not recompute.
