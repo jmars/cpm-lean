@@ -1185,3 +1185,90 @@ for the paper unit: `paper/paper.md` still prints 365/75, so its count is now
 STALE by both legs (385/76 in the tree). That is a paper unit's edit (the fence is
 content-pinned and `paper/` is out of this unit's scope), not a green-gate
 excuse: `paper-check.sh` pins the LITERAL sentence and does not recompute.
+
+#### W1 — units B2 + C1 (w340): the product's universal property at the classical grain, and the data-only record
+
+**What landed.** Two units, one branch (`cnc/wt/w340`, cut from `7a296b1` —
+legs A+B landed), the falsifier FIRST.
+
+1. `Cpm/Classical.lean` §6 — 14 theorems, the product's universal property on the
+   dephasing-invariant sector. `tpSum_kron` is the crux the plan priced at 80–150
+   lines and it is **~25**: one entry-level AC step (`conj_mul_entry`) plus two
+   applications of the stage-1 factorization `sumL_map_kronElems` (MEASURED in
+   `/tmp` before it was written; the price was wrong in the plan's favour, and
+   this is the second leg-B item whose estimate was high by 4–6×). Then
+   `matId_kron`, `pair_tp` (`f ⊗ g` of two TP channels IS TP, general index
+   types), `pair_coproduct_not_tp` (pair the copy with the DIRECT SUM's `projOps`
+   and the Kronecker list is NOT TP — the "non-classical object" arm, and the
+   reason `pair_tp` is about `A ⊗ B` and not about "products" in general),
+   `dephase_fixes_diagonal` + `pair_triangle_left`/`pair_triangle_right` (the two
+   TRIANGLE LAWS, `π₁ ∘ Δ = id` and `π₂ ∘ Δ = id`, composed from the landed
+   `copy_counit_up_to_dephase_*`), `triangles_hold_only_on_classical_grain` (both
+   with the off-diagonal refutation in ONE conjunction), `IsClassical` with
+   `isClassical_dephase`/`id`/`comp` (the sector is a subcategory, by `cpm_comp`),
+   and `pairDephase_tp`/`pairCopy_tp` (the classical structure closed under `⊗`,
+   each by `pair_tp` applied to itself).
+2. `Cpm/Denote.lean` — 15 theorems, the type→object table as DATA. `inductive Typ`
+   = `unit | content | knower | prod | hom` (the object formers only; `▷`/`fix`
+   are the presheaf side, so they are not formers and the guarded stream is the
+   record's `guarded` field, the lane's `growChain`). `obj` is
+   `Unit / Bool / Bool / obj T × obj U / obj U × obj T` — the arrow's object is
+   the Choi carrier's INDEX (`homCarrier α β = Mat (β×α)(β×α)`), so
+   `denote_arrow` is `rfl`. `structure Denote` has fields
+   `obj/basis/decEq/classical/guarded` and **no soundness field**; the citations
+   are theorems (`denote_knower_copy` = `copy_tp`, `denote_prod_copy_tp` =
+   `pairCopy_tp`, `denote_guarded_stream` = `growChain_isLaw`), and
+   `denote_sound` is their conjunction — the honest statement that every field is
+   an inhabitant of the lane.
+3. `notes/probes/falsify-denote.lean` — 10 arms, committed FIRST (`8b4fd68`)
+   before the B2 section and before `Cpm/Denote.lean` existed, with §3 appended
+   in the commit that landed the record (the record arms can only be measured
+   against the real structure). Arms: the pairing is TP for two identities and
+   NOT TP with `projOps`; both triangles hold on a dephasing-invariant state and
+   each fails for a mutated copy (the measurement index dropped: `1 + 1` where
+   `matId` has `1`); the off-classical refutation cited; the record is data
+   (`probe_denote_is_data`) with the missing-field arm MEASURED as a compile
+   error, not a theorem.
+
+**The finding that is NOT a claim, and the brief's locator correction.** The
+GENERAL universal property — `π₁ ∘ ⟨f,g⟩ = f` for arbitrary classical `f, g` — is
+NOT in §6, and the reason is measured rather than stylistic: its one missing step
+is the marginal's naturality `Tr₂ ∘ (f ⊗ g) = f ∘ Tr₂`, which needs the partner
+factor to be **UNITAL** (`Σ_c L(c,c₁)·conj(L(c,c₁')) = δ`), not merely TP. The
+basis copy is TP and NOT unital (`Σ_c |c,c⟩⟨c,c|` is rank-deficient on the pair),
+so the general triangle would have a hypothesis the sector's own copy fails. The
+provable triangle is the DIAGONAL one, on dephasing-invariant states. §6's header,
+the probe's header and this record all say so rather than banking the stronger
+sentence.
+
+The brief cites "the paper's §3.6 fence" for the open bridge. MEASURED:
+`paper/paper.md`'s own §3.6 is "the sl2 rung" (`paper.md:374`) and fences no such
+thing; the bridge is fenced at `paper.md:340` ("Nothing in the file is a functor
+between the two systems") and `paper.md:24` ("the denotation bridge compares counts
+and nothing more"), and §3.6 of the SIBLING paper [PS] is the open problem
+(`paper.md:74–79`). `Cpm/Denote.lean`'s header cites the two real fences and says
+so.
+
+**The table, and what it does NOT buy.** Every type former now denotes an object
+with the right structure, and every structural operation the calculus uses at
+those types (tensor, copy at the knower, discard at the weak sort, marginal
+projections) is a CHANNEL. What does not exist: any denotation of DERIVATIONS —
+no functor from terms to channels, no soundness theorem identifying a term with a
+channel. The object-level denotation bridge STAYS OPEN; the count-level bridge
+(`Bridge.lean`'s `serialization_meets`) shares an INDEX and not objects.
+
+**Gate.** One command line, all exit 0:
+
+```
+cd cpm-lean && ulimit -n 16384 && bash scripts/cpm-check.sh \
+  && bash scripts/paper-check.sh && bash scripts/sync-check.sh
+```
+
+MEASURED: `ALL 7 RULES PASS`, `414 theorems audited / 81 of them choice-free`
+(385/76 before this unit: +14 B2, +15 C1; the five `basis_*` citations are
+axiom-free `rfl`s, which is the whole of the +5 choice-free), 48 manifest files,
+`10 Lean probe(s) compile standalone` (9 before — `falsify-denote` is the 10th),
+`PAPER-CHECK: ALL GREEN` and `SYNC-CHECK: ALL GREEN` because `paper/` is untouched.
+NOTE for the paper unit, unchanged and now wider: `paper/paper.md` still prints
+`365 theorems audited`, so the count is STALE by legs A, B, B2 and C1 (414 in the
+tree). `paper-check.sh` pins the LITERAL sentence and does not recompute.
