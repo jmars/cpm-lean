@@ -13,9 +13,11 @@
     is the companion's `choi_psd_iff_kraus_ℂ`, not this file).
   * The evaluation is the RIGHT map and NOT a channel: `eval_computes` proves
     `ev(choi id ⊗ ρ) = ρ` for an ARBITRARY `ρ` AT THE `Bool` WITNESS (`α = β =
-    Bool`, basis `bit8As`; the general-basis lift is NOT proved in this file),
-    while `eval_not_tp` proves its TP matrix is the projector on the `a1 = a2`
-    subspace — `C.zero` where the identity is `C.one`.
+    Bool`, basis `bit8As`; the general-basis lift of `eval_computes` is NOT
+    proved in this file), while `eval_not_tp` proves its TP matrix is the
+    projector on the `a1 = a2` subspace — `C.zero` where the identity is `C.one`
+    — and `eval_not_tp_general` lifts THAT verdict to arbitrary index types
+    (with a mismatch witness `p.1.2 ≠ p.2`; unit B3's one landed lift).
   * Currying does NOT carry TP to TP. The curried map's TP matrix is the partial
     trace of the original's over the output factor (`currying_tp_matrix`), which at
     `⊤ ⊗ Bool → Bool` is `1 + 1 = d_β`, not the identity (`currying_not_tp`, closed
@@ -105,6 +107,29 @@ theorem eval_not_tp : ¬ IsTP bitAs [()] (evalOps (α := Bool) (β := Bool)) := 
     rw [h]; simp [matId]
   rw [eval_tp_entry] at h1
   exact zero_ne_one_C h1
+
+/-- **The arbitrary-basis lift of `eval_not_tp`** (PLAN.md W1 leg B, unit B3).
+For ANY index types and ANY target enumeration `βs`, a source point `p` with
+`p.1.2 ≠ p.2` has TP entry `C.zero` — the co-state pairs the two `A` copies, so
+the mismatched pair dies — while `matId` has `C.one` there. The witness
+hypothesis is exactly what the `Bool` instance supplies by computation
+(`((true,true),false)`), and the proof is the same premise without the case
+split: the mismatch zeroes every term of the sum for any basis list. The other
+two A1 witnesses (`eval_computes`, `currying_not_tp`) are NOT lifted here — the
+computation is a nested `kronElems`/`sumL` reshape and a `d_β` non-negativity
+argument respectively, priced in the unit's report rather than guessed at. -/
+theorem eval_not_tp_general {α β : Type} [DecidableEq α] [DecidableEq β]
+    (βs : List β) (p : (β × α) × α) (h : p.1.2 ≠ p.2) :
+    ¬ IsTP βs [()] (evalOps (α := α) (β := β)) := by
+  intro htp
+  have hentry := congrFun (congrFun htp p) p
+  have hzero : tpSum βs [()] (evalOps (α := α) (β := β)) p p = C.zero := by
+    simp only [tpSum, evalOps, List.map_cons, List.map_nil, sumL_cons, h,
+      ite_false, C.mul_zero, C.add_zero, C.zero_add, sumL]
+    exact sumL_map_eq_zero βs _ (fun _ _ => rfl)
+  have hone : matId ((β × α) × α) p p = C.one := by simp [matId]
+  rw [hzero, hone] at hentry
+  exact zero_ne_one_C hentry
 
 /-! ## Currying, and its measured negative
 

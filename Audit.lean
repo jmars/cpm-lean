@@ -453,6 +453,7 @@ above, for rule 5's regex.
 #print axioms currying_tp_matrix
 #print axioms eval_computes
 #print axioms eval_not_tp
+#print axioms eval_not_tp_general
 #print axioms eval_tp_entry
 #print axioms homPoint_isSumSq
 #print axioms idK_tp
