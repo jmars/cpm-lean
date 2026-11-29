@@ -2,8 +2,9 @@
 # sync-check.sh — every theorem name the cpm-lean paper cites must exist.
 #
 # Modeled on physical-iso/scripts/sync-check.sh, with the lanes swapped: the paper
-# cites THIS lane's declarations (`Cpm.*`, `CpmBridge.*`) and the calculus's
-# (`Dcare.*`). The gate that matters is the first: a [MEASURED] label whose voucher
+# cites THIS lane's declarations (`Cpm.*`, `CpmBridge.*`), the calculus's
+# (`Dcare.*`), and the companion lane's (`Companion.*`). The gate that matters is the
+# first: a [MEASURED] label whose voucher
 # does not resolve in the tree is a false claim, and a paper is the one place nobody
 # re-runs the proof.
 #
@@ -23,6 +24,13 @@
 #     names a MODULE rather than a declaration (`Dcare.Stream`, `Dcare.Phase`, the
 #     bridge's imports) passes when `Dcare/<Name>.lean` exists, and is reported as a
 #     module so it cannot be mistaken for a theorem.
+#   * `Companion.<name>` — the sibling lane's names (§2.5, §4). Its NUMBERS are the
+#     companion's own measurement and this lane never re-runs them; its NAMES are a
+#     different question, and before this pass nothing pinned them (the w343 review's
+#     should-fix: renaming `Companion.growInd_universal` in a paper copy left this
+#     gate green). Same last-component normalization, resolved against a top-level
+#     declaration under `cpm-lean-mathlib/Companion/` — a top-level declaration there
+#     sits INSIDE `namespace Companion`, so the pattern allows leading indentation.
 #
 # Only BACKTICKED spans are scanned: prose may mention a file (`Cpm/Mat.lean`), and a
 # file is not a declaration. A span containing `/` is a PATH and is dropped before the
@@ -90,7 +98,35 @@ while IFS= read -r full; do
   m=$((m + 1))
 done <<< "$dnames"
 
+# --- 3. the companion's names (cited, never re-run) ----------------------
+COMPANION="$LANE/../cpm-lean-mathlib"
+[ -d "$COMPANION/Companion" ] || COMPANION="/workspace/cpm-lean-mathlib"
+[ -d "$COMPANION/Companion" ] \
+  || { red "FAIL: no companion at $COMPANION/Companion — §2.5's cites cannot be resolved"; exit 1; }
+# The name class is NEGATED rather than `[A-Za-z0-9_]`: `_ℂ` ends in a non-ASCII
+# letter, and the ASCII class truncates it to `choi_psd_iff_kraus_` — a name that
+# does not exist, which would red this gate on a correct paper.
+cnames=$(printf '%s\n' "$ticks" | rg -o 'Companion\.[^`[:space:]]+' | sort -u)
+if [ -z "$cnames" ]; then
+  red "FAIL: the paper cites no Companion.* name — §2.5's payoffs must be vouched for"; fail=1
+fi
+k=0
+while IFS= read -r full; do
+  [ -z "$full" ] && continue
+  nm="${full##*.}"
+  # Leading indentation, and modifiers before the keyword (`noncomputable def`):
+  # a top-level declaration under `namespace Companion` is indented, and the
+  # name-end guard is a negated class because ℂ is not a word character.
+  if rg -q "^[[:space:]]*([a-z]+[[:space:]]+)*(theorem|def|structure|class|instance) $nm([^A-Za-z0-9_]|$)" \
+       "$COMPANION/Companion" -g '*.lean'; then
+    green "PASS $full"
+  else
+    red "FAIL $full — no such declaration under $COMPANION/Companion/*.lean"; fail=1
+  fi
+  k=$((k + 1))
+done <<< "$cnames"
+
 echo "----------------------------------------"
-echo "sync-check: $n lane name(s) and $m calculus name(s) pinned to the tree"
+echo "sync-check: $n lane name(s), $m calculus name(s) and $k companion name(s) pinned to the tree"
 [ "$fail" -eq 0 ] && green "SYNC-CHECK: ALL GREEN" || red "SYNC-CHECK: FAILURES ABOVE"
 exit $fail

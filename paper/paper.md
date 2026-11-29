@@ -36,7 +36,7 @@ recursion; quantum guarded domain theory; mechanized mathematics; Lean 4.
 
 ## Labels
 
-Every load-bearing claim in this paper carries one of three labels, following the convention
+Every load-bearing claim in this paper carries one of four labels, following the convention
 of the sibling artifact [PS].
 
 - **[MEASURED]** — the claim is machine-checked in the lane `cpm-lean` (Lean v4.35.0), and
@@ -45,6 +45,9 @@ of the sibling artifact [PS].
   the axiom the proof used is inside the ratified allowlist (§2.3). A **[MEASURED]** claim
   whose name does not resolve in the tree is a gate failure, not a typographical slip:
   `scripts/sync-check.sh` pins every cited name to a declaration.
+- **[COMPANION]** — machine-checked in the sibling lane `cpm-lean-mathlib` [CML] and cited,
+  not re-run: its gate is the voucher, and neither its counts nor its names are pinned here
+  (§2.5 says which of its claims rest on it).
 - **[INTERPRETATION]** — a reading: a mapping between the construction and the language of
   the sibling paper's dictionary. Interpretations are this paper's contribution where they
   occur, they are not theorems, and each one says so where it carries weight. The
@@ -201,11 +204,10 @@ not a statement about a process.
 
 The lane is a Lean v4.35.0 project whose `lakefile.toml` declares no `[[require]]` and
 whose `lake-manifest.json` records `"packages": []`. There is no mathlib, no battery, no
-path dependency: `lake build` runs offline and has nothing to fetch. That is a design
-decision with a reason. A construction offered as the answer to "the ingredients exist but
-their composition is open" must be checkable by a reader who has a Lean toolchain and
-nothing else; a lane needing a thousand-file library to state its objects would move the
-question rather than answer it.
+path dependency: `lake build` runs offline and has nothing to fetch. A construction offered as
+the answer to "the ingredients exist but their composition is open" must be checkable by a
+reader who has a Lean toolchain and nothing else; a lane needing a thousand-file library to
+state its objects would move the question rather than answer it.
 
 What replaces a library is a small amount of hand-rolled algebra. The scalars are ℚ(i),
 represented as a structure of two core `Rat`s with the ring operations, conjugation and the
@@ -215,8 +217,8 @@ transpose. Positivity is *not* quadratic-form non-negativity: `Cpm.IsPSD` is the
 stronger condition that the matrix *is* a Hermitian square, `A = B†B`, from which a
 non-negative trace follows (`Cpm.psd_trace_nonneg`); and channels are
 Kraus-primary — a family $K$ with $\sum_i K_i^\dagger K_i = I$ — rather than Choi-primary.
-The reason is a measured one and it is a theorem's worth of honesty: over ℚ(i) the two are
-not equivalent, and the two-way Choi–Kraus statement is false, with $J = [[3]]$ a witness
+The reason is measured: over ℚ(i) the two are not equivalent, and the two-way Choi–Kraus
+statement is false, with $J = [[3]]$ a witness
 (3 is not a sum of two rational squares) [MEASURED]. The lane therefore ships the one-way
 direction `Cpm.kraus_choi_form` and states the other direction's failure in §4. Omitting the
 converse is not a defect of the statement: over ℂ it holds, §2.5's companion proves it, and
@@ -256,8 +258,8 @@ convenient edit, a probe that only runs beside the thing it tests.
 
 **Reproducibility.** The whole gate is one command line: `cd cpm-lean && bash
 scripts/paper-check.sh && bash scripts/sync-check.sh && ulimit -n 16384 && bash
-scripts/cpm-check.sh`. It is offline — the lakefile declares no `[[require]]` and the
-manifest's package list is empty, so `lake build` has nothing to fetch — so a reader with a
+scripts/cpm-check.sh`. It is offline — no `[[require]]`, an empty package list, so `lake
+build` fetches nothing — so a reader with a
 Lean v4.35.0 toolchain and a copy of the tree re-runs every [MEASURED] claim in this paper
 without a network.
 
@@ -322,26 +324,26 @@ of [PS] names, walls and all, and the bridge asserts nothing about it. A named g
 The lane's field is why two statements are one-way, so their two-way forms live in
 a **sibling** lane, `cpm-lean-mathlib/` [CML] — not a subdirectory, because this lane's manifest
 hashes every file under `cpm-lean/`, so a companion file inside it would force a public
-re-hash on every companion edit. The fence runs one way: the companion reads this lane as a
+re-hash on every edit. The fence runs one way: the companion reads this lane as a
 path require, this lane never imports the companion, and the library lives in a tree the
 public gate never reads.
 
-**The route is a measurement.** `lake`'s git is refused in this container and mathlib's olean
-cache needs git to hash, so mathlib and its eight dependencies arrive as code-load tarballs
-at pinned commits, declared as path requires, the committed manifest all-path; the import
-closure is then built from source once (3049 targets, 788 s on 32 cores), after which every
-compile is seconds, and the pins are re-verified on every run by byte sentinels.
+**The route is a measurement** [COMPANION]. `lake`'s git is refused in this container and
+mathlib's olean cache needs git to hash, so mathlib and its eight dependencies arrive as
+code-load tarballs at pinned commits, declared as path requires, the committed manifest
+all-path; the import closure is built from source once (3049 targets, 788 s on 32 cores),
+after which every compile is seconds, and byte sentinels re-verify the pins on every run.
 
 **Its gate is eight rules**: the seven above plus the one-way fence — namespace hygiene (every
-declaration inside `namespace Companion`, so the public lane's root-level clash class cannot
-recur), no cross-import, and the public tree re-verified against its manifest. Its totals:
-**31 theorems, standard-three axioms** [MEASURED — the companion's gate].
+declaration inside `namespace Companion`, so the public lane's clash class cannot recur), no
+cross-import, and the public tree re-verified against its manifest. Its totals:
+**31 theorems, standard-three axioms** [COMPANION].
 
 **Payoff 1: Choi–Kraus, two-way over ℂ.** `Companion.choi_psd_iff_kraus_ℂ` states both
 directions through a scalar bridge `Cpm.C → ℂ`: a matrix on `β × α` is the Choi matrix of a
-TP Kraus family exactly when it is positive semidefinite and its output-partial trace is the
-identity. This lane's $J = [[3]]$ witness is not contradicted: the witness is the ℚ(i) obstruction,
-the theorem is over ℂ, and the gap is the content.
+TP Kraus family exactly when it is positive semidefinite with identity output-partial
+trace. This lane's $J = [[3]]$ witness is not contradicted: the witness is the ℚ(i) obstruction,
+the theorem is over ℂ.
 
 **Payoff 2: the ind-object.** The growing chain becomes a functor whose arrows *are* that
 chain, with no re-proof (`map_id` is the landed `growRes_self_action`, `map_comp` is
@@ -469,8 +471,8 @@ non-representability. Each is a named gap; none is a claim.
   Gaussian rationals, so the Choi–Kraus correspondence is one-way here: every Kraus family
   yields a sum of Hermitian squares (`Cpm.kraus_choi_form`), and the converse fails, with
   $J = [[3]]$ a witness because 3 is not a sum of two rational squares [MEASURED]. The
-  companion proves the two-way statement over ℂ (`Companion.choi_psd_iff_kraus_ℂ`, §2.5),
-  and the two theorems sit beside each other rather than one repairing the other: the witness
+  companion proves the two-way statement over ℂ (`Companion.choi_psd_iff_kraus_ℂ`, §2.5,
+  [COMPANION]), and the two theorems sit beside each other rather than one repairing the other: the witness
   is a fact about ℚ(i) and the theorem is a fact about ℂ, and the gap is the content. This is
   a fence, not a defect to be fixed *here*: a lane that replaced ℚ(i) with ℂ in this tree
   would have to import a library, and the point of the lane is that it imports nothing — the

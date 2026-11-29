@@ -103,9 +103,11 @@ done
 # ships `Cpm.kraus_choi_form` one-way. A paper that cites the dead name is citing a
 # theorem that does not exist, so the bare token is a failure even in prose.
 # The companion's `choi_psd_iff_kraus_ℂ` (§2.5) is a DIFFERENT statement in a
-# different namespace — the two-way form over ℂ — so the pattern below excludes a
-# name that continues past the bare token. Only the bare form is the dead cite.
-bad=$(rg -n -P 'choi_psd_iff_kraus(?!_)' "$PAPER" || true)
+# different namespace — the two-way form over ℂ — so the pattern below lets exactly
+# that one continuation through. It excluded EVERY underscore continuation until
+# w343, so a suffixed variant (`choi_psd_iff_kraus_x`) — also undeclared, and pinned
+# by no other rule — ran the gate green.
+bad=$(rg -n -P 'choi_psd_iff_kraus(?!_ℂ)' "$PAPER" || true)
 if [ -n "$bad" ]; then
   red "FAIL the superseded name 'choi_psd_iff_kraus' appears (never declared; the lane ships kraus_choi_form one-way):"
   echo "$bad"; fail=1
@@ -143,7 +145,8 @@ done <<< "$keys"
 # reason the paper needs: a Lean attribute or a double-bracket construct
 # (`@[irreducible]`, `[[require]]`, `[[3]]`) is code; a numeric list (`[0, 1]`)
 # is mathematics, and a citation key always starts with a letter; and the
-# paper's own label vocabulary is a label, not a reference — matched by its FIRST
+# paper's own label vocabulary is a label, not a reference (the four labels of the
+# Labels section, [COMPANION] included) — matched by its FIRST
 # word, so a label bracket whose separator is an ASCII hyphen rather than an em
 # dash stays a label instead of becoming a spurious citation (w313's nice-to-have,
 # MEASURED: `[MEASURED - x]` used to fail this rule).
@@ -151,7 +154,7 @@ bodycites=$(printf '%s\n' "$body" \
   | rg -o -P '(?<![@\[])\[[A-Za-z0-9 ,&–-]+\]' \
   | sed 's/^\[//; s/\]$//' | tr ',' '\n' | sed 's/^ *//; s/ *$//' \
   | rg '^[A-Za-z]' \
-  | rg -v '^(MEASURED|INTERPRETATION|PROJECTION)([^A-Za-z]|$)' | sort -u)
+  | rg -v '^(MEASURED|INTERPRETATION|PROJECTION|COMPANION)([^A-Za-z]|$)' | sort -u)
 refbare=$(printf '%s\n' "$keys" | sed 's/[][]//g')
 while IFS= read -r k; do
   [ -z "$k" ] && continue
