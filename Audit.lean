@@ -472,3 +472,20 @@ above, for rule 5's regex.
 #print axioms copy_counit_up_to_dephase_left
 #print axioms copy_counit_up_to_dephase_right
 #print axioms counit_fails_off_classical
+
+/-! ## Cpm/Classical.lean §6 — the product's universal property at the classical grain (W1/B2) -/
+
+#print axioms conj_mul_entry
+#print axioms tpSum_kron
+#print axioms matId_kron
+#print axioms pair_tp
+#print axioms pair_coproduct_not_tp
+#print axioms dephase_fixes_diagonal
+#print axioms pair_triangle_left
+#print axioms pair_triangle_right
+#print axioms triangles_hold_only_on_classical_grain
+#print axioms isClassical_dephase
+#print axioms isClassical_id
+#print axioms isClassical_comp
+#print axioms pairDephase_tp
+#print axioms pairCopy_tp

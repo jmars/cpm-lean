@@ -26,10 +26,11 @@
 
   So over CLASSICAL objects the Kronecker pair's two projections are TP CHANNELS
   — `marginal1_tp` / `marginal2_tp`, the classical-structure reading of the
-  duplicable knower. That is the whole of the product claim: the product's
-  UNIVERSAL PROPERTY on the classical subsector (the triangle laws, `pair_tp`,
-  `tpSum_kron`, and the `IsClassical` closure) is unit B2 and is NOT claimed
-  here. Over QUANTUM objects the sector has none: `copy_ne_tensor_square`
+  duplicable knower. The product's UNIVERSAL PROPERTY on that sub-sector — the
+  triangle laws, `pair_tp`, `tpSum_kron` and the `IsClassical` closure — is §6,
+  at the classical (dephasing-invariant) grain; §6's header states exactly which
+  general case it does NOT reach and why (unitality). Over QUANTUM objects the
+  sector has none: `copy_ne_tensor_square`
   shows the copy is NOT the tensor diagonal (the state coherent in the basis
   copies to something other than `ρ ↦ ρ ⊗ ρ`), which is the no-cloning content at
   this grain (physical-iso/paper.md:175,182) and why the comonoid is
@@ -46,8 +47,9 @@
   WHAT IS NOT CLAIMED. "CPM is cartesian" and "CPM has finite products" are BOTH
   FALSE and proved so in-tree (`cpm_coproducts_not_products`,
   `Cpm/Colimit.lean`): the TP projections built here exist only on the sub-sector
-  of objects that CARRY a basis, and they are projections in the MARGINAL sense —
-  the product's universal property on that sub-sector is B2, not in this file. The
+  of objects that CARRY a basis, they are projections in the MARGINAL sense, and
+  the product's universal property on that sub-sector is the DIAGONAL case on
+  dephasing-invariant states (§6), not a property of CPM's morphisms. The
   comonoid's co-counit law holds only UP TO DEPHASING
   (`copy_counit_up_to_dephase_left/right`), and `counit_fails_off_classical`
   exhibits a state where it is not the identity — which is the measured reason
@@ -56,6 +58,8 @@
   NOT in this file.
 -/
 import Cpm.Colimit
+
+set_option linter.unusedSimpArgs false
 
 /-! ## 1. The copy: measure-and-prepare along the chosen basis -/
 
@@ -153,8 +157,8 @@ theorem marginal2_tp : IsTP bitAs bitAs (marginal2Ops (α := Bool) (γ := Bool))
 /-- **The classical pair has TP projections; the coproduct does not** — the two
 verdicts in ONE statement, the negative cited from `Cpm/Colimit.lean` rather than
 re-proved. `A ⊗ B` (Kronecker pair, product basis) has TP projections — its two
-marginals ARE the projections; the product's universal property is B2 and is not
-claimed here. `A ⊕ B` (block sum) is a coproduct, and its projection is not
+marginals ARE the projections; the product's universal property at the classical
+grain is §6 below, and it is the triangle law on the dephasing-invariant sector. `A ⊕ B` (block sum) is a coproduct, and its projection is not
 trace-preserving. -/
 theorem classical_pair_has_tp_projections :
     IsTP bitAs bitAs (traceOutOps Bool Bool)
@@ -240,3 +244,247 @@ theorem counit_fails_off_classical :
     bitAs, bit4As, kronElems, List.map_cons, List.map_nil, List.flatMap_cons,
     List.flatMap_nil, sumL_cons, C.conj_zero, C.mul_one, C.mul_zero, C.zero_mul, C.add_zero]
   exact fun h => one_ne_zero_C h.symm
+
+/-! ## 6. The product's universal property at the classical grain (W1/B2)
+
+Section 5 ended with the measured reason the sector must be restricted: the
+comonoid's co-counit law holds only UP TO DEPHASING. This section supplies the
+half §5 reserved — the product's UNIVERSAL PROPERTY on that restricted sector —
+and it is the one place in the lane where the Kronecker product's TP algebra is
+needed, so it is proved first:
+
+* **`tpSum_kron`** — the TP sum distributes over the Kronecker product:
+  `Σₚ (K⊗L)ₚ†(K⊗L)ₚ = (Σᵢ Kᵢ†Kᵢ) ⊗ (Σⱼ Lⱼ†Lⱼ)`. This is the crux the plan priced
+  at 80–150 lines and it is ~25: one entry-level rearrangement (`conj_mul_entry`,
+  the scalar AC step) plus TWO applications of the stage-1 factorization lemma
+  `sumL_map_kronElems`. MEASURED: spiked in /tmp before it was written here.
+* **`pair_tp`** — the PAIR MAP `f ⊗ g : A ⊗ C → B ⊗ D` of two channels IS a
+  channel. This is the product's universal property's cost, and `pair_tp` is
+  `tpSum_kron` read through `matId_kron`.
+* **the two TRIANGLE LAWS** (`pair_triangle_left` / `pair_triangle_right`) — the
+  product's UP at its DIAGONAL: `π₁ ∘ Δ = id` and `π₂ ∘ Δ = id`, on the
+  dephasing-invariant sector. They are the landed `copy_counit_up_to_dephase_*`
+  composed with the measured fact that dephasing FIXES a dephasing-invariant
+  state (`dephase_fixes_diagonal`). Off the sector the same composite is not the
+  identity, which is §5's `counit_fails_off_classical` — that refutation is what
+  makes the hypothesis load-bearing rather than decorative.
+* **`IsClassical`** — the sector AS A SUBCATEGORY: the channels that commute with
+  the dephasing are closed under identity and composition (`isClassical_comp`).
+* **closure under `⊗`** — the classical OBJECT's structure is closed under the
+  Kronecker product: both the dephasing (`pairDephase_tp`) and the copy
+  (`pairCopy_tp`) of the pair object are channels, each by `pair_tp` applied to
+  itself.
+
+WHAT THIS DOES **NOT** CLAIM, and the reason is measured rather than stylistic.
+The general universal property — `π₁ ∘ ⟨f,g⟩ = f` for ARBITRARY classical `f, g`
+— is NOT here. Its one missing step is the marginal's naturality
+`Tr₂ ∘ (f ⊗ g) = f ∘ Tr₂`, and that needs the partner factor to be UNITAL
+(`Σ_c L(c,c₁)·conj(L(c,c₁')) = δ`), not merely TP. The basis copy is TP and NOT
+unital (`Σ_c |c,c⟩⟨c,c|` is rank-deficient on the pair), so the general triangle
+does not follow from this section's landing, and stating it would be a claim
+whose hypothesis the sector's own copy fails. The provable triangle is the
+DIAGONAL one, on dephasing-invariant states, which is what is proved. Nor is
+`pair_tp` a claim about the DIRECT SUM: `pair_coproduct_not_tp` below refuses
+`copy ⊗ projOps` — the object is the Kronecker pair, and `proj_not_tp`
+(`Cpm/Colimit.lean`) is why.
+
+Everything below is at the `Bool` witness for the CHANNEL verdicts (the lane's
+anti-fiat grain) while the definitions are general; `tpSum_kron`, `matId_kron`,
+`pair_tp` and `IsClassical` are general in the index types. -/
+
+/-! ### 6.1 The crux: the TP sum distributes over the Kronecker product -/
+
+/-- The scalar rearrangement one `tpSum` entry of a Kronecker product needs:
+`conj (x·y)·(x'·y') = (conj x·x')·(conj y·y')`. `C` is commutative, so this is
+associativity and commutation only — no `ring` tactic (the lane has none). -/
+theorem conj_mul_entry {x y x' y' : C} :
+    C.mul (C.conj (C.mul x y)) (C.mul x' y')
+      = C.mul (C.mul (C.conj x) x') (C.mul (C.conj y) y') := by
+  rw [C.conj_mul]
+  simp only [C.mul_assoc, C.mul_comm, C.mul_left_comm]
+
+/-- **THE CRUX — the TP sum distributes over the Kronecker product**:
+`Σₚ (K⊗L)ₚ†(K⊗L)ₚ = (Σᵢ Kᵢ†Kᵢ) ⊗ (Σⱼ Lⱼ†Lⱼ)`. One entry-level AC step plus two
+applications of the stage-1 factorization `sumL_map_kronElems`: the Kronecker
+product is entrywise a product, so its TP sum is a product of TP sums. This is
+what makes the PAIRING of two channels a channel (`pair_tp`). -/
+theorem tpSum_kron {κ μ α β γ δ : Type}
+    (βs : List β) (γs : List γ) (κs : List κ) (μs : List μ)
+    (K : κ → Mat β α) (L : μ → Mat γ δ) :
+    tpSum (kronElems βs γs) (kronElems κs μs) (fun p => kron (K p.1) (L p.2))
+      = kron (tpSum βs κs K) (tpSum γs μs L) := by
+  funext p q
+  obtain ⟨a, d⟩ := p
+  obtain ⟨a', d'⟩ := q
+  simp only [tpSum, kron]
+  have hinner : ∀ r : κ × μ,
+      sumL ((kronElems βs γs).map (fun s =>
+        C.mul (C.conj (C.mul (K r.1 s.1 a) (L r.2 s.2 d)))
+               (C.mul (K r.1 s.1 a') (L r.2 s.2 d'))))
+      = C.mul (sumL (βs.map (fun b => C.mul (C.conj (K r.1 b a)) (K r.1 b a'))))
+              (sumL (γs.map (fun c => C.mul (C.conj (L r.2 c d)) (L r.2 c d')))) := by
+    intro r
+    rw [sumL_map_congr (l := kronElems βs γs)
+      (f := fun s => C.mul (C.conj (C.mul (K r.1 s.1 a) (L r.2 s.2 d)))
+        (C.mul (K r.1 s.1 a') (L r.2 s.2 d')))
+      (g := fun s => C.mul (C.mul (C.conj (K r.1 s.1 a)) (K r.1 s.1 a'))
+        (C.mul (C.conj (L r.2 s.2 d)) (L r.2 s.2 d')))
+      (fun s _ => conj_mul_entry)]
+    exact sumL_map_kronElems βs γs
+      (fun b => C.mul (C.conj (K r.1 b a)) (K r.1 b a'))
+      (fun c => C.mul (C.conj (L r.2 c d)) (L r.2 c d'))
+  rw [sumL_map_congr (l := kronElems κs μs) (fun r _ => hinner r)]
+  exact sumL_map_kronElems κs μs
+    (fun i => sumL (βs.map (fun b => C.mul (C.conj (K i b a)) (K i b a'))))
+    (fun j => sumL (γs.map (fun c => C.mul (C.conj (L j c d)) (L j c d'))))
+
+/-- The identity matrix on a product index IS the tensor of the two identities —
+the other half of `pair_tp` (`matId_kron_apply` read as a matrix equation). -/
+theorem matId_kron {α γ : Type} [DecidableEq α] [DecidableEq γ] :
+    matId (α × γ) = kron (matId α) (matId γ) := by
+  funext p q
+  obtain ⟨a, c⟩ := p
+  obtain ⟨a', c'⟩ := q
+  exact matId_kron_apply a a' c c'
+
+/-! ### 6.2 The product's cost: the pair map is a channel -/
+
+/-- **The PAIR MAP is a channel**: if `f : A → B` and `g : C → D` are TP then so is
+`f ⊗ g : A ⊗ C → B ⊗ D`, by `tpSum_kron` + `matId_kron`. This is what the
+product's universal property costs, and it is stated for GENERAL index types —
+the `Bool` grain is only where the CHANNEL instances are computed. -/
+theorem pair_tp {κ μ α β γ δ : Type} [DecidableEq α] [DecidableEq δ]
+    (βs : List β) (γs : List γ) (κs : List κ) (μs : List μ)
+    (K : κ → Mat β α) (L : μ → Mat γ δ)
+    (hK : IsTP βs κs K) (hL : IsTP γs μs L) :
+    IsTP (kronElems βs γs) (kronElems κs μs) (fun p => kron (K p.1) (L p.2)) := by
+  simp only [IsTP] at hK hL ⊢
+  rw [tpSum_kron, hK, hL, matId_kron]
+
+/-- **The pairing is TP only for the KRONECKER pair**: pair the copy with the
+DIRECT SUM's projection (`projOps`, whose refusal is `proj_not_tp`,
+`Cpm/Colimit.lean`) and the Kronecker list is not a channel — its TP entry at
+`((true, Sum.inr true), (true, Sum.inr true))` is `C.zero` where `matId` has
+`C.one`. So `pair_tp` is a statement about `A ⊗ B` and not about "products" in
+general: the classical restriction is load-bearing. -/
+theorem pair_coproduct_not_tp :
+    ¬ IsTP (kronElems bit4As bitAs) (kronElems bitAs [()])
+        (fun p : Bool × Unit => kron (copyOps p.1) (projOps Bool Bool p.2)) := by
+  intro h
+  simp only [IsTP] at h
+  have hentry := congrFun (congrFun h (true, Sum.inr true)) (true, Sum.inr true)
+  have hzero : tpSum (kronElems bit4As bitAs) (kronElems bitAs [()])
+      (fun p : Bool × Unit => kron (copyOps p.1) (projOps Bool Bool p.2))
+      (true, Sum.inr true) (true, Sum.inr true) = C.zero := by
+    simp [tpSum, kronElems, bitAs, bit4As, kron, copyOps, projOps, sumL,
+      List.map_cons, List.map_nil, List.flatMap_cons, List.flatMap_nil, sumL_cons, sumL_nil,
+      C.conj_zero, C.mul_zero, C.zero_mul, C.add_zero, C.zero_add]
+  have hone : matId (Bool × (Bool ⊕ Bool)) (true, Sum.inr true) (true, Sum.inr true)
+      = C.one := by
+    simp [matId]
+  rw [hzero, hone] at hentry
+  exact one_ne_zero_C hentry.symm
+
+/-! ### 6.3 The two triangle laws, on the dephasing-invariant sector -/
+
+/-- A state is DEPHASING-INVARIANT when its off-diagonal entries vanish — the
+`Bool` reading of "diagonal in the chosen basis". `dephase_fixes_diagonal` below
+is the measured reason this is the right hypothesis: the dephasing channel fixes
+exactly these. -/
+def IsDephasingInvariant (ρ : Mat Bool Bool) : Prop :=
+  ρ true false = C.zero ∧ ρ false true = C.zero
+
+/-- **The dephasing channel FIXES a dephasing-invariant state**: `Ψ(ρ) = ρ` when
+`ρ` is diagonal in the basis. (Verified unchanged by the channel on any state:
+`dephase_idem`, `Cpm/Tower.lean`.) -/
+theorem dephase_fixes_diagonal (ρ : Mat Bool Bool) (h : IsDephasingInvariant ρ) :
+    chanApply bitAs bitAs dephaseOps ρ = ρ := by
+  obtain ⟨h1, h2⟩ := h
+  funext a a'
+  cases a <;> cases a' <;> csimp <;> simp [h1, h2]
+
+/-- **TRIANGLE LAW, left**: `π₁ ∘ Δ = id` at the classical grain. The landed
+`Tr₂ ∘ Δ = dephase` (`copy_counit_up_to_dephase_left`) composed with
+`dephase_fixes_diagonal`: on the dephasing-invariant sector the product's first
+projection undoes the copy exactly. This is the special case `f = g = id` of the
+product's universal property, which is the one the sector's own copy can carry
+(see this section's header for why the general case would need unitality). -/
+theorem pair_triangle_left (ρ : Mat Bool Bool) (h : IsDephasingInvariant ρ) :
+    chanApply bit4As bitAs (traceOutOps Bool Bool)
+        (chanApply bitAs bitAs (copyOps (α := Bool)) ρ) = ρ := by
+  rw [copy_counit_up_to_dephase_left, dephase_fixes_diagonal ρ h]
+
+/-- **TRIANGLE LAW, right**: `π₂ ∘ Δ = id` at the classical grain — the sibling of
+`pair_triangle_left` through the second marginal (`marginal2Ops`). -/
+theorem pair_triangle_right (ρ : Mat Bool Bool) (h : IsDephasingInvariant ρ) :
+    chanApply bit4As bitAs (marginal2Ops (α := Bool) (γ := Bool))
+        (chanApply bitAs bitAs (copyOps (α := Bool)) ρ) = ρ := by
+  rw [copy_counit_up_to_dephase_right, dephase_fixes_diagonal ρ h]
+
+/-- **The triangle laws are laws of the SECTOR, not of CPM** — the diagonal
+hypothesis is load-bearing, and the witness is §5's `|0⟩⟨1|`: the same composite
+is not the state there. Stated as one conjunction so the pair cannot be read
+without its restriction. -/
+theorem triangles_hold_only_on_classical_grain :
+    (∀ ρ : Mat Bool Bool, IsDephasingInvariant ρ →
+        chanApply bit4As bitAs (traceOutOps Bool Bool)
+            (chanApply bitAs bitAs (copyOps (α := Bool)) ρ) = ρ)
+      ∧ (∀ ρ : Mat Bool Bool, IsDephasingInvariant ρ →
+        chanApply bit4As bitAs (marginal2Ops (α := Bool) (γ := Bool))
+            (chanApply bitAs bitAs (copyOps (α := Bool)) ρ) = ρ)
+      ∧ (chanApply bit4As bitAs (traceOutOps Bool Bool)
+            (chanApply bitAs bitAs (copyOps (α := Bool)) offDiag) ≠ offDiag) :=
+  ⟨pair_triangle_left, pair_triangle_right, counit_fails_off_classical⟩
+
+/-! ### 6.4 `IsClassical`: the sector is a subcategory -/
+
+/-- A channel COMMUTES WITH THE DEPHASING when applying it commutes with
+dephasing on both sides — read as an equality of ACTIONS (`ChanEq`), which is
+the only equality the lane's Kraus lists admit (two lists can present one map).
+This is the morphism condition of the classical sector. -/
+def IsClassical {κ : Type} (κs : List κ) (K : κ → Mat Bool Bool) : Prop :=
+  ∀ ρ, chanApply bitAs κs K (chanApply bitAs bitAs dephaseOps ρ)
+      = chanApply bitAs bitAs dephaseOps (chanApply bitAs κs K ρ)
+
+/-- The dephasing is classical — `Ψ ∘ Ψ = Ψ` (`dephase_idem`), so the sector has
+its own projection as a morphism. -/
+theorem isClassical_dephase : IsClassical bitAs dephaseOps := by
+  intro _
+  rfl
+
+/-- The identity is classical. -/
+theorem isClassical_id : IsClassical [()] (idOps Bool) := by
+  intro ρ
+  rw [chanApply_idOps bitAs bitAs_nodup bitAs_complete,
+    chanApply_idOps bitAs bitAs_nodup bitAs_complete]
+
+/-- **The classical sector is CLOSED UNDER COMPOSITION** — it is a subcategory,
+by `cpm_comp` and the two commuting hypotheses. -/
+theorem isClassical_comp {κ μ : Type} (κs : List κ) (μs : List μ)
+    (K : κ → Mat Bool Bool) (L : μ → Mat Bool Bool)
+    (hK : IsClassical κs K) (hL : IsClassical μs L) :
+    IsClassical (kronElems κs μs) (compOps bitAs K L) := by
+  intro ρ
+  rw [cpm_comp bitAs bitAs bitAs κs μs K L (chanApply bitAs bitAs dephaseOps ρ),
+    cpm_comp bitAs bitAs bitAs κs μs K L ρ, hK ρ]
+  exact hL (chanApply bitAs κs K ρ)
+
+/-! ### 6.5 The classical objects are closed under `⊗`
+
+The OBJECT's classical structure is a dephasing and a copy (a comonoid, §1 and
+§5). Both are closed under the Kronecker product, each by `pair_tp` applied to
+itself: the pair object carries the product basis, the product dephasing and the
+product copy, and all three are CHANNELS. -/
+
+/-- **The dephasing of the pair object is a channel**: `Ψ_{A⊗B} = Ψ_A ⊗ Ψ_B`. -/
+theorem pairDephase_tp :
+    IsTP bit4As bit4As (fun p : Bool × Bool => kron (dephaseOps p.1) (dephaseOps p.2)) :=
+  pair_tp bitAs bitAs bitAs bitAs dephaseOps dephaseOps dephase_tp dephase_tp
+
+/-- **The copy of the pair object is a channel**: `Δ_{A⊗B} = Δ_A ⊗ Δ_B`, on the
+product basis (the target index is the nested `(A⊗A)⊗(B⊗B)`, which `kron_assoc`
+identifies with `(A⊗B)⊗(A⊗B)`). -/
+theorem pairCopy_tp :
+    IsTP (kronElems bit4As bit4As) (kronElems bitAs bitAs)
+      (fun p : Bool × Bool => kron (copyOps (α := Bool) p.1) (copyOps (α := Bool) p.2)) :=
+  pair_tp bit4As bit4As bitAs bitAs (copyOps (α := Bool)) (copyOps (α := Bool)) copy_tp copy_tp
