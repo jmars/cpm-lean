@@ -806,6 +806,56 @@ stabilization lemmas RED, and the off-by-one transition makes the cone RED.
 0, ALL 7 RULES PASS (365 theorems audited / 75 choice-free; every new axiom
 inside `{propext, Quot.sound, Classical.choice}`).
 
+## 11b. W1 leg A (w335): the linear arrow as the Choi hom-object — LANDED
+
+The scoped closure's linear-arrow leg (memory node `handoff-cpm-w1-plan`, leg A) is
+built in `Cpm/Exponential.lean`, and its falsifier was committed FIRST
+(`notes/probes/falsify-exponential.lean`, 6e8d333) under gate rule 7.
+
+**The claim the file carries, exactly.** The object of channels `A → B` EXISTS: the
+Choi carrier `β × α` (`homCarrier`), every channel a point on it (`homPoint`), whose
+image is a sum of Hermitian squares by the lane's `kraus_choi_form` — cited, not
+re-proved (`homPoint_isSumSq`). This is an OBJECT of the lane's category, not an
+internal hom: a channel is a Kraus LIST here, so CP-ness is by construction and
+CP-currying is a set-level bijection of CP maps (the two-way Choi correspondence
+over ℂ is the companion's, not this lane's). What the object does NOT carry is a
+channel-level evaluation:
+
+- `eval_computes` — `ev(choi id ⊗ ρ) = ρ` entrywise for an ARBITRARY `ρ`, at the
+  `Bool` witness: the evaluation is the RIGHT map, so the negative below cannot be
+  answered with "your evaluation was wrong".
+- `eval_not_tp` — its TP matrix is the projector on the `a1 = a2` subspace: at
+  `((true,true),false)` it is `C.zero` where `matId` is `C.one`. `ev : (B⊗A)⊗A → B`
+  is therefore CP and NOT a channel, and there is no β at the channel grain.
+- `currying_tp_matrix` — the curried map's TP matrix is the partial trace of the
+  original's over the output factor (`partial_trace` read through the reshuffle);
+  `currying_not_tp` — for the TP channel `idK : ⊤⊗Bool → Bool` that matrix is
+  `1 + 1 = d_β` on `⊤`, not the identity, closed with the lane's own
+  `one_add_one_ne_one`. The failure is the `d_β` NORMALISATION, not a refusal of the
+  discard, so no kernel relaxation removes it: currying carries the TP class out of
+  itself and `CPM_TP` is not monoidal closed.
+
+Cartesian closure remains separately FALSE and is unchanged
+(`cpm_coproducts_not_products`, `Cpm/Colimit.lean`). So W1 closes for the linear
+arrow as **objects, not a monoidal-closed category**: the arrow TYPE denotes the
+Choi carrier, and trace-preservation is a property of the TERM, not of the type.
+Nothing here interprets a derivation — this is an object and two refutations, not a
+semantics, and the object-level denotation bridge stays OPEN.
+
+**Falsifier** (`notes/probes/falsify-exponential.lean`, 8 Lean probes now): the two
+negatives are the PRIMARY arms (`probe_eval_not_tp`, `probe_currying_not_tp`), with
+positive controls on `Bool` (`probe_eval_computes` for arbitrary `ρ`, and
+`probe_choi_point_psd` — the Kraus → Choi image is PSD) and a mutation arm
+(`probe_idRow_tp` + `probe_idRow_not_computes`): an identity-shaped candidate IS
+trace-preserving and computes `2` where `ρ` has `1`, so the TP arm alone cannot
+certify an evaluation and the computation arm alone cannot certify a channel. The
+probe's shapes are copied from the plan's /tmp spikes rather than imported, because
+the probe is committed before the file it falsifies.
+
+**Gate.** `cd cpm-lean && ulimit -n 16384 && bash scripts/cpm-check.sh` -> exit 0,
+ALL 7 RULES PASS (374 theorems audited / 76 choice-free; every new axiom inside
+`{propext, Quot.sound, Classical.choice}`).
+
 ## 12. The paper slot (P1, w310) — LIVE
 
 The slot §3 designed and ledger #1234 held open is now wired: `paper/paper.md` (the

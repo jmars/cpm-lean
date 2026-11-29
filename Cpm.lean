@@ -9,6 +9,7 @@ import Cpm.Omega
 import Cpm.Presheaf
 import Cpm.Shift
 import Cpm.Tower
+import Cpm.Exponential
 import Cpm.Fixpoint
 import Cpm.Colimit
 import Cpm.Graded

@@ -446,3 +446,15 @@ above, for rule 5's regex.
 #print axioms stgObj_stab
 #print axioms stgStep_comp
 #print axioms stgStep_tp
+
+/-! ## Cpm/Exponential.lean — the linear arrow as the Choi hom-object (W1/A1) -/
+
+#print axioms currying_not_tp
+#print axioms currying_tp_matrix
+#print axioms eval_computes
+#print axioms eval_not_tp
+#print axioms eval_tp_entry
+#print axioms homPoint_isSumSq
+#print axioms idK_tp
+#print axioms sumL_kronElems
+#print axioms zero_ne_one_C
