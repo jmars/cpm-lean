@@ -480,6 +480,7 @@ above, for rule 5's regex.
 #print axioms matId_kron
 #print axioms pair_tp
 #print axioms pair_coproduct_not_tp
+#print axioms copy_not_unital
 #print axioms dephase_fixes_diagonal
 #print axioms pair_triangle_left
 #print axioms pair_triangle_right

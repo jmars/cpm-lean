@@ -280,7 +280,9 @@ The general universal property — `π₁ ∘ ⟨f,g⟩ = f` for ARBITRARY class
 — is NOT here. Its one missing step is the marginal's naturality
 `Tr₂ ∘ (f ⊗ g) = f ∘ Tr₂`, and that needs the partner factor to be UNITAL
 (`Σ_c L(c,c₁)·conj(L(c,c₁')) = δ`), not merely TP. The basis copy is TP and NOT
-unital (`Σ_c |c,c⟩⟨c,c|` is rank-deficient on the pair), so the general triangle
+unital — `copy_not_unital` below proves it at the pair entry
+`((true,false),(true,false))`, where the copy's `KK†` sum is `0` and `matId` has
+`1` (`Σ_c |c,c⟩⟨c,c|` is rank-deficient on the pair) — so the general triangle
 does not follow from this section's landing, and stating it would be a claim
 whose hypothesis the sector's own copy fails. The provable triangle is the
 DIAGONAL one, on dephasing-invariant states, which is what is proved. Nor is
@@ -381,6 +383,27 @@ theorem pair_coproduct_not_tp :
       C.conj_zero, C.mul_zero, C.zero_mul, C.add_zero, C.zero_add]
   have hone : matId (Bool × (Bool ⊕ Bool)) (true, Sum.inr true) (true, Sum.inr true)
       = C.one := by
+    simp [matId]
+  rw [hzero, hone] at hentry
+  exact one_ne_zero_C hentry.symm
+
+/-- **The basis copy is NOT unital** — the measured reason the general triangle
+law is out of reach. Unitality asks `Σᵢ Kᵢ Kᵢ† = I` on the target; for the copy
+the Kraus sum at the pair entry `((true,false),(true,false))` is `C.zero`, while
+`matId` has `C.one` there (the matrix `Σ_c |c,c⟩⟨c,c|` is rank-deficient on the
+pair). So the copy is TP (`copy_tp`) and NOT unital, and the marginal's
+naturality — the one missing step of the general universal property — cannot be
+instantiated at it. At the `Bool` witness (the lane's anti-fiat grain). -/
+theorem copy_not_unital : ¬ Cpm.IsUnital bitAs bitAs (copyOps (α := Bool)) := by
+  intro h
+  simp only [Cpm.IsUnital] at h
+  have hentry := congrFun (congrFun h (true, false)) (true, false)
+  have hzero : msuml (bitAs.map (fun i =>
+      mcomp bitAs (copyOps (α := Bool) i) (dagger (copyOps (α := Bool) i))))
+      (true, false) (true, false) = C.zero := by
+    simp [msuml, mcomp, bitAs, copyOps, dagger, sumL,
+      C.conj_zero, C.mul_zero, C.zero_mul, C.add_zero]
+  have hone : matId (Bool × Bool) (true, false) (true, false) = C.one := by
     simp [matId]
   rw [hzero, hone] at hentry
   exact one_ne_zero_C hentry.symm
