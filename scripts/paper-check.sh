@@ -46,7 +46,7 @@ for s in "The bridge is a count-level comparison" \
          "No experiment can settle the denotation" \
          "A named gap is the result" \
          "There is no mathlib" \
-         "365 theorems audited" \
+         "414 theorems audited" \
          "one channel per tick"; do
   if rg -qF "$s" "$PAPER"; then green "PASS scope sentence: '$s'"
   else red "FAIL scope sentence missing: '$s'"; fail=1; fi
@@ -102,7 +102,10 @@ done
 # the lane MEASURED false over ℚ(i) (J = [[3]]). It was never declared; the lane
 # ships `Cpm.kraus_choi_form` one-way. A paper that cites the dead name is citing a
 # theorem that does not exist, so the bare token is a failure even in prose.
-bad=$(rg -n -P 'choi_psd_iff_kraus' "$PAPER" || true)
+# The companion's `choi_psd_iff_kraus_ℂ` (§2.5) is a DIFFERENT statement in a
+# different namespace — the two-way form over ℂ — so the pattern below excludes a
+# name that continues past the bare token. Only the bare form is the dead cite.
+bad=$(rg -n -P 'choi_psd_iff_kraus(?!_)' "$PAPER" || true)
 if [ -n "$bad" ]; then
   red "FAIL the superseded name 'choi_psd_iff_kraus' appears (never declared; the lane ships kraus_choi_form one-way):"
   echo "$bad"; fail=1

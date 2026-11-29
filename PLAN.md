@@ -108,11 +108,21 @@ lake project with **no requires** (like `dcare/lean/lakefile.toml:1-6`, whose
    cannot trip on network or a moved upstream (the v4.35.0 pin problem disappears).
 4. The runnable-instance requirement (anti-spin-by-fiat) is met by concrete
    `Fin n` matrices over hand-rolled ℂ — spike10 MEASURED the skeleton compile.
-The mathlib option is **not** discarded: stage 3–4 (functor categories, ω-chain
-colimits) is where mathlib's CategoryTheory would pay, so the lane reserves a
-`cpm-lean-mathlib/` companion pattern (mirroring dcare's `restricted/` isolation:
-compiled separately, never imported by the public build) to be decided at the stage-2
-review with fresh measurements. That decision is recorded here, not built now.
+The mathlib option is **not** discarded, and it is no longer a decision pending a review: it is
+**DECIDED and landed** as the sibling lane `cpm-lean-mathlib/` (P6 below records the paper side).
+The companion reads this lane as a path require and this lane never imports it — the public
+manifest hashes every file under `cpm-lean/`, so a companion file *inside* the lane would force a
+public re-hash on every companion edit (the `restricted/`-style isolation dcare uses, one directory
+out). Route, MEASURED 2026-11-28: lake's git is refused in this container and mathlib's olean cache
+needs git to hash, so mathlib and its eight dependencies arrive as codeload tarballs at pinned
+commits, declared as path requires (the committed manifest is all-path); the import closure is then
+built from source once — 3049 targets, 788 s on 32 cores, 3.4 GB, `.lake/` never committed. Its own
+gate is eight rules (the public seven plus namespace hygiene `namespace Companion`, the
+no-cross-import fence, and the public tree re-verified read-only on every run), and its totals are
+**31 theorems, standard three axioms**. Its two payoffs are the two-way Choi–Kraus theorem over ℂ
+(`choi_psd_iff_kraus_ℂ`, beside the public lane's ℚ(i) obstruction rather than replacing it) and the
+ind-object `growInd` with `growInd_universal` and `growInd_colimit`; non-representability is named
+and not proved. The paper's §2.5 carries both.
 
 ## 3. Lane layout
 
@@ -1269,6 +1279,49 @@ MEASURED: `ALL 7 RULES PASS`, `414 theorems audited / 81 of them choice-free`
 axiom-free `rfl`s, which is the whole of the +5 choice-free), 48 manifest files,
 `10 Lean probe(s) compile standalone` (9 before — `falsify-denote` is the 10th),
 `PAPER-CHECK: ALL GREEN` and `SYNC-CHECK: ALL GREEN` because `paper/` is untouched.
-NOTE for the paper unit, unchanged and now wider: `paper/paper.md` still prints
-`365 theorems audited`, so the count is STALE by legs A, B, B2 and C1 (414 in the
-tree). `paper-check.sh` pins the LITERAL sentence and does not recompute.
+NOTE for the paper unit: `paper/paper.md` printed `365 theorems audited` at this
+point, STALE by legs A, B, B2 and C1 (414 in the tree), because `paper-check.sh`
+pins the LITERAL sentence and does not recompute. **Closed by P6**, which rewrote
+the fence and every count in the same commit.
+
+### P6 — the forced W1 amendment, the companion section, and the count repair (w342)
+
+**Why the paper had to move.** W1's hedge ("untouched, and fenced") was written
+before legs A, B, B2 and C1 existed. It is now false as a hedge and true only in a
+sharper form, so §1.2's wall-1 bullet is rewritten to the measured statement:
+cartesian closure refuted in-tree (`Cpm.cpm_coproducts_not_products`,
+`Cpm.proj_not_tp`); monoidal closure refuted too — the Choi hom-object exists and
+carries its points (`Cpm.homPoint_isSumSq`), but the evaluation is not a channel
+(`Cpm.eval_not_tp`) and currying breaks trace preservation by the `d_β`
+normalisation (`Cpm.currying_not_tp`), which is a normalisation and not the
+discard refusal the toy probe blamed; the duplicable sector closes (`Cpm.copy_tp`,
+`Cpm.marginal1_tp`/`Cpm.marginal2_tp`, `Cpm.pair_tp`, the two triangle laws on the
+dephasing-invariant grain, `Cpm.isClassical_comp`) with the co-counit law failing
+off-sector (`Cpm.counit_fails_off_classical`); and the type-object table closes as
+DATA (`Cpm/Denote.lean`, `Cpm.record_is_data_only` measuring that a wrong record
+typechecks). Every name is pinned by `scripts/sync-check.sh`.
+
+**The companion section (§2.5, new).** `cpm-lean-mathlib/` as a sibling lane, its
+tarball-at-pinned-SHA route with zero git, its one-time 3049-target closure build,
+its eight-rule gate (namespace hygiene, no cross-import, the public tree
+re-verified read-only), and its two payoffs: `choi_psd_iff_kraus_ℂ` two-way over ℂ
+with the ℚ(i) `J = [[3]]` witness standing beside it (the gap is the content), and
+`growInd` with `growInd_universal`/`growInd_colimit` and non-representability
+named-not-proved. Companion totals 31 theorems, standard three axioms.
+
+**Count repair, paper and gate together.** The pinned fence literal
+`365 theorems audited` → `414 theorems audited`, and every `paper.md` occurrence
+(abstract, §2.3 twice, §4's axiom bullet) now 414 audited / 81 choice-free /
+44 lane files / 48 under the manifest; the companion's 31 lives in §2.5 only.
+Rule 5's dead-name ban gained the one exclusion its own comment now states: the
+bare `choi_psd_iff_kraus` is still a failure, while the companion's `_ℂ` theorem is
+a different statement in a different namespace. Mutations on /tmp copies of
+`paper.md` + `citations.md` (MEASURED): old literal restored → `FAIL scope sentence
+missing: '414 theorems audited'`; new literal negated → the same FAIL; the `_ℂ`
+name replaced by the bare dead name → `FAIL the superseded name`; companion section
+retitled away → `FAIL reference CML has no citations.md row` once the row is
+removed. §4's cannot-reach list drops the two items now closed (the one-way
+Choi–Kraus narrowing, `Ind(CPM)`) and keeps cartesian closure, the denotation
+bridge, Q1 at the limit, growing-chain non-representability and arbitrary-diagram
+colimits. Word count 10910 → 10995 (ceiling 11000): the amendments spend it and §5
+plus §3's longest paragraphs were compressed rather than the fences.

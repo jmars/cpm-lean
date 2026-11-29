@@ -17,10 +17,10 @@ of (vocabulary copied from `physical-iso/citations.md`):
 - `needs-human` — best offline knowledge; verify before submission;
 - `program-artifact` — an artifact of this research program, titled from the tree.
 
-This lane's rows are deliberately few. Eleven rows carry the whole paper: four sibling
+This lane's rows are deliberately few. Twelve rows carry the whole paper: five sibling
 program artifacts (the paper whose §3.6 is the target, the calculus whose serialization
-theorem the bridge cites, the executable companion, and the read-only neighbour lane cited
-for its finite-door contrast at ℓ = 3) and the seven literature anchors — the four the
+theorem the bridge cites, the executable companion, the read-only neighbour lane cited
+for its finite-door contrast at ℓ = 3, and the mathlib companion lane of §2.5) and the seven literature anchors — the four the
 target's own statement names, and the three the experiments section of §5 anchors its
 protocols to. The row set grows only when a later section cites something new — a reference
 with no row is a gate failure, not a footnote.
@@ -46,6 +46,7 @@ claims the rows carry are this paper's readings of the works, not quotations.
 | PS | abstract, §1, §4 | The sibling paper whose §3.6 names the open problem this artifact addresses: a quantum guarded domain theory, and the three walls between the ingredients and the composition | *Conservation as Grammar: No-Cloning and Unitarity as Structural Theorems of a Guarded Linear Calculus, with a Holographic Resolution Bound* — the physical-iso paper (in-tree, `physical-iso/paper.md`) | program-artifact |
 | CCS | §1, §2.4, §3.3, §3.4 | The Care Calculus: the mechanized sorted guarded linear calculus whose serialization theorem (`chain_tick_buys_one`) the bridge cites by name, and whose kernel bans the discard that makes the delicate clause delicate | *The Care Calculus: A Mechanized Linear Type Theory for Safe Agents* — the dcare paper (in-tree, `dcare/paper/paper.md`; Lean sources under `dcare/lean`) | program-artifact |
 | CCS-sim | §1, §3.2 | The companion channel simulator: the executable probe layer in which the shift/dagger meeting and the limit census were first measured at toy grain, before either was stated in Lean | *channel-sim* — the Tier B simulator (in-tree, `channel-sim`; gate: ALL DEMOS PASS, entries `exp_dagger_tower`, `exp_transposed_tower`, `exp_limit_census`) | program-artifact |
+| CML | §2.5, §4 | The companion lane's two-way Choi–Kraus theorem over ℂ, set beside this lane's ℚ(i) obstruction, and its ind-object `growInd` — the two items this lane's field and its missing ind-completion leave open | *cpm-lean-mathlib* — the mathlib companion lane (in-tree, `cpm-lean-mathlib/`; mathlib and eight dependencies as path requires at pinned tarball commits, no git and no olean cache; gate: its own eight rules, 31 theorems, standard three axioms; read-only here) | program-artifact |
 | GL | §3.6 | The finite door's answer at the fourth rung: the polyhedral door's odd multiplets and the harmonic ladder, where seven splits as three-prime plus four under `A5` — the contrast this paper cites beside its own irreducible rung, and never imports | *geometry-lean* — the polyhedral and ladder phases (in-tree, `geometry-lean/Geo/Harmonic.lean` and `geometry-lean/Geo/Ladder.lean`; read-only here, its gate is its own) | program-artifact |
 | Sel07 | §1, §2.1 | The CPM construction: the dagger compact category of completely positive maps — the target category this lane builds at finite dimension over ℚ(i) | Selinger, P. (2007). *Dagger compact closed categories and completely positive maps.* Electronic Notes in Theoretical Computer Science 170, 139–163. doi:10.1016/j.entcs.2006.12.018 | verified (network: Crossref, 2026-11-27) |
 | SV06 | §1 | The quantum λ-calculus's denotational program and the higher-order obstruction it left open: CPM(FdHilb) is not cartesian closed — the reading of wall 1 that this paper keeps as a fence rather than a result | Selinger, P., & Valiron, B. (2006). *A lambda calculus for quantum computation with classical control.* Mathematical Structures in Computer Science 16(3), 527–552. doi:10.1017/S0960129506005238 | verified (network: Crossref, 2026-11-27) |
