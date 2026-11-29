@@ -440,7 +440,7 @@ theorem triangles_hold_only_on_classical_grain :
 
 /-- A channel COMMUTES WITH THE DEPHASING when applying it commutes with
 dephasing on both sides — read as an equality of ACTIONS (`ChanEq`), which is
-the only equality the lane's Kraus lists admit (two lists can present one map).
+the only equality the lane's Kraus lists support (two lists can present one map).
 This is the morphism condition of the classical sector. -/
 def IsClassical {κ : Type} (κs : List κ) (K : κ → Mat Bool Bool) : Prop :=
   ∀ ρ, chanApply bitAs κs K (chanApply bitAs bitAs dephaseOps ρ)
