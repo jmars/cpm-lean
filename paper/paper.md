@@ -22,14 +22,15 @@ is not a channel — the duplicable sector closes, and the type-object table is 
 Wall 2 is compiled as a theorem pair: the forward guardedness square of a daggered
 family is not well-typed, and the transposed one is — a variance, not an oversight. Wall 3's
 solvability is a theorem in the presheaf category and explicitly not in CPM. A sibling lane
-that does carry a library contributes the two-way Choi–Kraus correspondence over ℂ and the
-ind-object this lane cannot reach. The other half is the boundary, drawn where the proofs put
-it: Q1's uniqueness at the ω-limit is posed and unanswered, the denotation bridge compares
-counts and nothing more, the ind-object's non-representability is named and not proved, and
-no denotation of a derivation exists. Those are fences, not failures, and §5 states the
-physical experiments that would speak to the empirical reading of the open claims — and the
-ones no experiment can reach. The claim is the construction's existence and its audit trail,
-never a denotation for the sigil.
+that does carry a library contributes the two-way Choi–Kraus correspondence over ℂ, the
+ind-object this lane cannot reach, and the denotation this lane's table does not carry (§4).
+The other half is the boundary, drawn where the proofs put it: Q1's uniqueness at the
+ω-limit is posed and unanswered, the denotation bridge compares counts and nothing more, the
+ind-object's non-representability is named and not proved, and the full calculus has no
+denotation — its app-free fragment's is the companion's (§4). Those are fences, not
+failures, and §5 states the physical experiments that would speak to the empirical reading
+of the open claims — and the ones no experiment can reach. The claim is the construction's
+existence and its audit trail, never a denotation for the whole sigil.
 
 **Keywords:** completely positive maps; dagger compact categories; presheaves; guarded
 recursion; quantum guarded domain theory; mechanized mathematics; Lean 4.
@@ -117,7 +118,8 @@ the duplicable sort (`Cpm.denote_knower_copy`), the guarded stream as the growin
 recorded but not an object (`Cpm.denote_guarded_stream`), and the table *is data* — a record
 with the wrong marking typechecks (`Cpm.record_is_data_only`), so the record is not the
 evidence and `Cpm.denote_sound`'s citations are. Every name above is [MEASURED]. What none
-of it buys is a denotation for a derivation or a channel-level exponential; §4 fences both.
+of it buys is a channel-level exponential; the derivation denotation is the companion's (§4),
+not this table's.
 The reading that follows — wall 1 *located* rather than moved, a refutation on the quantum
 side and a proved comonoid on the classical one — is [INTERPRETATION], and it is the reading
 this paper insists on.
@@ -180,8 +182,8 @@ obstruction compiled as a theorem pair and the wall-3 constructions located in t
 presheaf and graded-chain categories rather than in CPM [MEASURED throughout §2.3's table].
 
 It does not claim, and the fences of §4 carry each one: that a denotation exists for the
-calculus's sigil (it does not — §2.4's bridge compares counts, and the object-level table of
-§1.2 is data, not a semantics); that Q1's uniqueness holds at the ω-limit (the question is
+whole calculus's sigil (the app-free fragment's is the companion's, §4; `app` is not, and
+§2.4's bridge still compares counts); that Q1's uniqueness holds at the ω-limit (the question is
 posed in-tree and unanswered); that *this* lane's ind-completion exists (the growing union is
 not an object here — the companion builds the ind-object with its universal property, §2.5,
 and non-representability is named there and not proved); that the higher-order wall is
@@ -316,8 +318,8 @@ contributes zero). `CpmBridge.serialization_meets` states the meeting, and
 **The bridge is a count-level comparison.** The two systems are *not* identified: the lane's
 `stream` is a ℕ-indexed family of matrices, the calculus's `chainTyped n` a typed term of a
 guarded calculus, and nothing here is a functor between them. Reading the
-meeting as a denotation is [INTERPRETATION] and **DEFERRED** — it is the open problem §3.6
-of [PS] names, walls and all, and the bridge asserts nothing about it. A named gap is the result.
+meeting as a denotation is [INTERPRETATION] and **DEFERRED** — the walls of the problem §3.6
+of [PS] names remain, and the bridge asserts nothing about it. A named gap is the result.
 
 ### 2.5 The companion lane, and what a library buys
 
@@ -394,7 +396,7 @@ Two lessons recur: `rat_ring` cannot reorder a *sum*, so the SO(3) rung's coeffi
 
 **The meeting.** `CpmBridge.serialization_meets` states the three-way conjunction: at the same index `n`, the lane's `n`-step composite is the `n`-fold tick application, and the calculus's `emissions` and `laterDepth` both equal `n`. Two independent inductions, one count — the sharp form of "one channel per tick": never zero, because the seed emits nothing on either side, and never two. `CpmBridge.serialization_meets_dephase` instantiates it on the dephasing tick over `Bool` (`Cpm.dephaseChain`), which is the same concrete chain the fixpoint stage computes, so the meeting is not a statement about an empty class [MEASURED].
 
-**The fence.** The bridge is a count-level comparison, and the file says so in the sentence this paper repeats: *the identification of the tower's levels with the calculus's unfold stages — reading `serialization_meets` as a denotation — is [INTERPRETATION] and DEFERRED*. Nothing in the file is a functor between the two systems: the index is shared, the objects are not, and the equality of counts is an agreement between two proofs rather than a preservation theorem. Reading it as a denotation would be the open problem §3.6 of [PS] names, walls and all. [INTERPRETATION: that the meeting is evidence the calculus's serialization discipline is *carried* by the lane's tower at this grain — the reading this paper most wants to be true, stated as a reading.]
+**The fence.** The bridge is a count-level comparison, and the file says so in the sentence this paper repeats: *the identification of the tower's levels with the calculus's unfold stages — reading `serialization_meets` as a denotation — is [INTERPRETATION] and DEFERRED*. Nothing in the file is a functor between the two systems: the index is shared, the objects are not, and the equality of counts is an agreement between two proofs rather than a preservation theorem. Reading it as a denotation is the fence §4 narrows. [INTERPRETATION: that the meeting is evidence the calculus's serialization discipline is *carried* by the lane's tower at this grain — the reading this paper most wants to be true, stated as a reading.]
 
 ### 3.4 The presheaf, the shift, and the guarded fixpoint
 
@@ -450,12 +452,41 @@ non-representability. Each is a named gap; none is a claim.
 
 ## 4. Scope and limits
 
-- **No denotation is proved.** The bridge of §2.4 compares counts and nothing else. There
-  is no functor from the calculus into the lane's presheaf category, no preservation
-  theorem, and no claim that the tower's levels *are* the calculus's unfold stages; that
-  identification is [INTERPRETATION] and deferred. The lane's serialization theorem and the
-  calculus's are independent theorems that happen to count the same way at the same index,
-  which is a real result and a much smaller one than a denotation would be.
+- **No denotation is proved for the full calculus; the app-free fragment's is.** The bridge
+  of §2.4 compares counts and nothing else, and this lane's own table is data. The denotation
+  is the companion's [COMPANION]: `Companion.objOf` is a functor from `Dcare.Ty` into
+  $[\omega^{\mathrm{op}}, \mathbf{CPM}]$, total over the ten formers, with contexts as
+  iterated tensors (`Companion.objOfCtx`, the empty context the unit) and the associator,
+  braid and unitors natural; the elaborator `denote?` recurses on the
+  calculus's own `Dcare.Typed` judgment and is `Option`-valued because the total function is
+  impossible — `app` is the fence (`Cpm.eval_not_tp`), and `next`/`lam` at a non-empty
+  context and `fix` are proved `none`. The first end-to-end computation is a derivation:
+  `pair (var 0) (var 0)` at the two-content context denotes the identity on the
+  four-dimensional cell. `lam` is two-way through `Companion.choi_psd_iff_kraus_ℂ` over ℂ
+  while the arrow itself stays rational, so the lane's ℚ(i) is not replaced.
+
+- **The tick cone, and the fixpoint's uniqueness refuted.** `Companion.tickOf_natural`
+  proves the tick a natural transformation of endofunctors, `tickFunctor ⟶ 𝟭`, with the
+  delay direction fixed by the lane's own reading. The general fixpoint with a unique value
+  is **refuted**: with the canonical tick the delay equation is a tautology, every global
+  point solves it, uniqueness holds exactly when the carrier has at most one global point
+  (`Companion.delaySolution_unique_iff`), and the two-dimensional constant carrier has two
+  (`Companion.no_fix_of_constTwo`). Carrying the solution as model data is the repair, not a
+  retreat, and Q1 at the limit is poseable with this semantics — not answered.
+
+- **The denotation's residuals, named.** The trace denotes as the constant tower at a named
+  bound of the growing family (`Companion.traceFun`, `Companion.traceBound_eq`), because the
+  growing restriction is not a channel (`Cpm.growContra_not_tp`) — a non-identity tick there
+  would be a second model choice. Substitution is a law at the row grain
+  (`Companion.substGen_identity`), while the term-grain bridge is **refuted**, not missing:
+  `Dcare.Bridge.split_aliases_indices` types `app (var 0) (var 0)` with two hypotheses at one
+  index. `lete`'s two coherence routes agree at the empty tail
+  (`Companion.leteCoherence_eq_invAssocRoute_nil`); above it the equality is the
+  symmetric-monoidal hexagon, unproved here and not false. Serialization is a corollary at the
+  guard spine (`Companion.serialization_corollary`), the chain's own term being app-headed
+  (`Companion.chainTerm_app_headed`) — the distance, named. And the model's channels and Q1
+  effect are fields of `Companion.Model`, not chosen channels: the calculus has constants
+  where this lane has none, and that choice is Q1's content, printed.
 
 - **No ℝ, no topology, and the continuous group is not built.** The lane has no real
   numbers, no topological space and no continuous symmetry group. What it has is

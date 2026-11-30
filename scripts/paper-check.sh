@@ -163,9 +163,12 @@ while IFS= read -r k; do
 done <<< "$bodycites"
 
 # --- 8. word count -------------------------------------------------------
+# Raised 11000 -> 11350 by S9 (the §4 denotation amendment): the campaign's measured
+# results are new prose and the paper stood at 10991 of 11000, so the amendment needs
+# room. Deliberate, not a silent widening — the amendment's word count is reported.
 wc=$(wc -w < "$PAPER")
-if [ "$wc" -ge 800 ] && [ "$wc" -le 11000 ]; then green "PASS word count: $wc"
-else red "FAIL word count $wc outside 800-11000"; fail=1; fi
+if [ "$wc" -ge 800 ] && [ "$wc" -le 11350 ]; then green "PASS word count: $wc"
+else red "FAIL word count $wc outside 800-11350"; fail=1; fi
 
 echo "----------------------------------------"
 [ "$fail" -eq 0 ] && green "PAPER-CHECK: ALL GREEN" || red "PAPER-CHECK: FAILURES ABOVE"
