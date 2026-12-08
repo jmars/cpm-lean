@@ -106,7 +106,7 @@ pass "rule 5: $count theorems all audited; all 15 stage-1 names present"
 
 echo '=== rule 6: cpm-lean content manifest + dcare/lean read-only re-verify ==='
 find . -name .lake -prune -o -name cpm-lean.manifest -prune -o -type f -print \
-  | sort | xargs sha256sum | sed 's#\./##' > /tmp/cpm-manifest-now.txt
+  | LC_ALL=C sort | xargs sha256sum | sed 's#\./##' > /tmp/cpm-manifest-now.txt
 want=$(sha256sum scripts/cpm-lean.manifest | awk '{print $1}')
 got=$(sha256sum /tmp/cpm-manifest-now.txt | awk '{print $1}')
 if [ "$want" != "$got" ]; then
@@ -239,7 +239,10 @@ fi
 # the file carries its own `#print axioms` block and rule 4's allowlist is
 # applied to THAT output here. Its falsifier is compiled beside it, since only a
 # probe with dcare on the path can refute the bridge's near-misses.
-DCARE_OLEANS=/workspace/dcare/lean/.lake/build/lib/lean
+# repo-relative first (the lane lives beside dcare/lean in the workspace repo);
+# the planning-container absolute path is the fallback.
+DCARE_OLEANS="$ROOT/../dcare/lean/.lake/build/lib/lean"
+[ -d "$DCARE_OLEANS" ] || DCARE_OLEANS=/workspace/dcare/lean/.lake/build/lib/lean
 if [ ! -f "$DCARE_OLEANS/Dcare/Phase.olean" ]; then
   fail "rule 7: dcare's oleans are missing at $DCARE_OLEANS — build dcare/lean first (cd dcare/lean && lake build)"
 fi
