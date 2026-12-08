@@ -20,8 +20,10 @@ The claim is the construction's existence and its **audit trail** — every publ
 axioms printed by a gate that refuses `sorry`, refuses dependencies, and re-hashes the tree it
 reads. It is never a denotation for the whole calculus.
 
-417 audited theorems, 81 of them choice-free, over 50 files, `ALL 7 RULES PASS`
-(MEASURED — the gate's own output; re-run it and it prints its own totals).
+417 audited theorems, 81 of them choice-free, over the 49 published files, `ALL 7 RULES PASS`
+(MEASURED — the gate's own output; re-run it and it prints its own totals). The gate hashes
+every file in the tree and compares against `scripts/cpm-lean.manifest`, so the count is also
+the check.
 
 ## The three walls, and where this lane leaves them
 
