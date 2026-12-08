@@ -41,6 +41,83 @@ provably not trace-preserving* — is a theorem here (`Cpm.trace_out_dagger_eq_p
 not a remark. That is the clause the care calculus's kernel bans, which is why it is the one
 that carries a name.
 
+## What the construction actually is
+
+A **quantum guarded domain theory** wants a universe where recursive quantum processes have
+unique solutions. §3.6's recipe: take domain theory's shape — an index category, a "later"
+modality, a fixpoint taken as a limit of approximants — and value it in the *quantum* world
+instead of `ω`-sets. Concretely:
+
+**The universe is a presheaf category.** An object is a chain of finite-dimensional Hilbert
+spaces indexed by time, connected by *channels* (completely positive trace-preserving maps),
+not bare linear maps. `ω`'s arrows are proofs of `≤`, so every law of the index category is
+`rfl` (`Cpm/Omega.lean`), and the restriction maps being channels is what makes the universe
+itself quantum (`Cpm/Presheaf.lean`):
+
+```mermaid
+flowchart LR
+  X0["X 0"] -- "restriction: a channel" --> X1["X 1"]
+  X1 -- "restriction: a channel" --> X2["X 2"]
+  X2 -- "..." --> Xn["X n"]
+  Xn -- "..." --> Xw["⋯"]
+  subgraph CPM["each X k lives in CPM(FdHilb) over ℚ(i)"]
+    H["Fin-dim Hilbert space<br/>channels = Kraus families<br/>with Σ Kᵢ†Kᵢ = I"]
+  end
+  Xn -.-> H
+```
+
+**`▷` is time's own arrow.** The shift functor forgets the present stage: `(▷ P) k = P (k+1)`,
+and on channels it commutes with the dagger (`Cpm.dagger_shift_commutes`). That commutation is
+half of W2; the other half is the variance failure below.
+
+**The guarded fixpoint is a colimit, taken where colimits exist.** In finite-dimensional CPM
+there are no infinite streams — that is W2's other face — so the solution of a guarded
+recursion `X ≅ F (▷ X)` is assembled stage by stage in the presheaf category: embeddings build
+an ω-chain, and the fixpoint is its colimit with a universal property (`Cpm/Fixpoint.lean`,
+`Cpm/Colimit.lean`), unique up to the uniqueness that colimits carry (`Cpm.guarded_fixpoint_unique`).
+Growing spaces — the chain where stage `k` is `Fin (k+1)` — get their own graded treatment and a
+levelwise colimit (`Cpm/Graded.lean`, `Cpm/GrowColim.lean`):
+
+```mermaid
+flowchart LR
+  A0["A 0"] -- "embed" --> A1["A 1"]
+  A1 -- "embed" --> A2["A 2"]
+  A2 -- "..." --> An["A n"]
+  An -- "..." --> Aw
+  Aw["A ω = colimit<br/>the guarded fixpoint"]
+  F["F (▷ –)<br/>the recursion"] -. "n-th approximant" .-> An
+```
+
+**W2 is a variance, drawn as a square.** Given a guarded family, daggering every leg does not
+preserve the guard's direction: what you get is the *transposed* square, provably not the
+forward one (`Cpm.guarded_dagger_contravariant`). The fine print of the same wall — the partial
+trace's adjoint is `prepare(I)`, unital and provably not trace-preserving — is
+`Cpm.trace_out_dagger_eq_prepare_unit`, the clause the care calculus's kernel bans:
+
+```mermaid
+flowchart TB
+  subgraph fwd["the guarded family (forward)"]
+    direction LR
+    a0["A 0"] -- "f 0" --> a1["A 1"]
+    b0["B 0"] -- "g 0" --> b1["B 1"]
+    a0 -- "restrict" --> b0
+    a1 -- "restrict" --> b1
+  end
+  subgraph dag["after †: the square comes out TRANSPOSED"]
+    direction LR
+    c0["A 0†"] <-- "f 0†" -- c1["A 1†"]
+    d0["B 0†"] <-- "g 0†" -- d1["B 1†"]
+    c0 -- "restrict†" --> d0
+    c1 -- "restrict†" --> d1
+  end
+  fwd -- "† (contravariant)" --> dag
+```
+
+What is **not** here is as deliberate as what is: no cartesian or monoidal closure (both
+refuted in-tree — W1), no fixpoint inside CPM itself (W3 solvable only in the presheaf
+category), and no denotation for the whole calculus — the type→object table (`Cpm/Denote.lean`)
+is built as data, and `Bridge.lean` is the one file that reads the care calculus.
+
 `paper/paper.md` is the long form, with a label on every load-bearing claim
 (`[MEASURED]` / `[COMPANION]` / `[INTERPRETATION]` / `[PROJECTION]`). Two further gates keep it
 honest: `scripts/sync-check.sh` (every `Cpm.*` name the paper cites must be a real top-level
